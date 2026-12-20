@@ -37,7 +37,8 @@ router.post('/masuk', loginLimiter, h(async (req, res, next) => {
 }));
 
 router.post('/keluar', (req, res) => {
-  req.session.destroy(() => { res.clearCookie('ucc.sid'); res.redirect('/'); });
+  const cookiePath = (process.env.BASE_PATH || '').replace(/\/+$/, '') || '/';
+  req.session.destroy(() => { res.clearCookie('ucc.sid', { path: cookiePath }); res.redirect('/'); });
 });
 
 const prodiList = () => many(`SELECT p.id, p.name, p.level, p.faculty_id, f.name_id AS faculty_name FROM prodi p JOIN faculties f ON f.id = p.faculty_id ORDER BY f.id, p.name`);

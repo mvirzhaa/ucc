@@ -31,7 +31,8 @@ const EVENT_GROUPS = {
 // ------------------------------------------------------------------ bahasa, robots, sitemap.xml
 router.get('/bahasa/:code', (req, res) => {
   const code = req.params.code === 'en' ? 'en' : 'id';
-  res.setHeader('Set-Cookie', `ucc_lang=${code}; Path=/; Max-Age=31536000; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
+  const cookiePath = (process.env.BASE_PATH || '').replace(/\/+$/, '') || '/';
+  res.setHeader('Set-Cookie', `ucc_lang=${code}; Path=${cookiePath}; Max-Age=31536000; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
   res.redirect(util.safeNext(req.query.next, '/'));
 });
 
