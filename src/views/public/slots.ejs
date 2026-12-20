@@ -1,0 +1,27 @@
+<section class="section"><div class="container">
+  <% if (page && f(page, 'body')) { %><div class="prose mb-2"><%- f(page, 'body') %></div><% } %>
+  <h2 class="sec-title mb-2"><%= t('Jadwal Tersedia', 'Available Sessions') %></h2>
+  <% if (!slots.length) { %><div class="alert info"><%= t('Belum ada jadwal terbuka. Silakan cek kembali nanti.', 'No open sessions yet. Please check back later.') %></div><% } %>
+  <% slots.forEach(function (s) { var left = s.quota - s.booked; var mine2 = mine.has(s.id); %>
+    <div class="event"><div class="date"><b><%= fmtDate(s.starts_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(s.starts_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+      <div><h3><%= lbl('slot', s.kind) %></h3><div class="meta"><%= fmtTime(s.starts_at) %> · <%= s.duration_min %> <%= t('menit', 'min') %> · <%= s.mode === 'online' ? t('Daring', 'Online') : t('Tatap muka', 'In person') %><%= s.location ? ' · ' + s.location : '' %><%= s.counselor_name ? ' · ' + s.counselor_name : '' %></div>
+        <div class="meta"><%- include('../partials/quota', { s: { registered: s.booked, quota: s.quota } }) %></div></div>
+      <div class="cta-col">
+        <% if (mine2) { %><span class="badge"><%= t('Sudah dipesan', 'Booked') %></span>
+        <% } else if (left <= 0) { %><span class="badge gray"><%= t('Penuh', 'Full') %></span>
+        <% } else if (!user) { %><a class="btn btn-orange btn-sm" href="/masuk?next=<%= encodeURIComponent(currentUrl) %>"><%= t('Masuk untuk Pesan', 'Sign in to Book') %></a>
+        <% } else { %><form method="post" action="/pengembangan-karier/pesan-slot/<%= s.id %>" data-once><%- include('../partials/csrf') %><input type="hidden" name="back" value="<%= currentPath %>"><input type="text" name="topic" maxlength="200" placeholder="<%= t('Topik (opsional)', 'Topic (optional)') %>" class="small" style="width:140px"> <button class="btn btn-orange btn-sm" type="submit"><%= t('Pesan', 'Book') %></button></form><% } %>
+      </div></div>
+  <% }) %>
+  <% if (typeof resources !== 'undefined' && resources.length) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Template CV & Portofolio', 'CV & Portfolio Templates') %></h2>
+    <div class="grid grid-3"><% resources.forEach(function (r) { var link = r.file || r.url; %><div class="card"><span class="badge"><%= r.category || '' %></span><h3><%= f(r, 'title') %></h3><p class="meta"><%= f(r, 'description') %></p><% if (link) { %><span class="foot"><a href="<%= link %>" target="_blank" rel="noopener"><%= t('Unduh', 'Download') %> →</a></span><% } %></div><% }) %></div>
+  <% } %>
+  <% if (typeof questions !== 'undefined') { var cats = {}; questions.forEach(function (q) { (cats[q.category] = cats[q.category] || []).push(q); }); %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Bank Pertanyaan Wawancara', 'Interview Question Bank') %></h2>
+    <% Object.keys(cats).forEach(function (c) { %><h3 class="mt-2"><%= c %></h3><% cats[c].forEach(function (q) { %>
+      <details class="acc"><summary><%= f(q, 'question') %></summary><div class="acc-body small"><%= f(q, "tips") || "—" %></div></details>
+    <% }) %><% }) %>
+    <% if (!questions.length) { %><p class="muted"><%= t('Bank pertanyaan belum diisi.', 'Question bank is empty.') %></p><% } %>
+  <% } %>
+</div></section>

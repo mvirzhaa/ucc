@@ -1,0 +1,15 @@
+<section class="section"><div class="container">
+  <form class="filters" method="get"><label class="fld"><span><%= t('Fakultas', 'Faculty') %></span><select name="fakultas" data-autosubmit><% faculties.forEach(function (x) { %><option value="<%= x.id %>" <%= x.id === fid ? 'selected' : '' %>><%= f(x, 'name') %></option><% }) %></select></label><noscript><button class="btn btn-line">OK</button></noscript></form>
+  <div class="kpis">
+    <div class="kpi"><b><%= stats.sat.n %></b><span><%= t('Responden tracer', 'Tracer respondents') %></span></div>
+    <div class="kpi"><b><%= stats.sat.wait === null ? '—' : stats.sat.wait %></b><span><%= t('Masa tunggu rata-rata (bln)', 'Avg. wait (months)') %></span></div>
+    <div class="kpi"><b><%= stats.sat.relevance === null ? '—' : stats.sat.relevance %></b><span><%= t('Kesesuaian bidang (1–5)', 'Relevance (1–5)') %></span></div>
+    <div class="kpi"><b><%= stats.sat.satisfaction === null ? '—' : stats.sat.satisfaction %></b><span><%= t('Kepuasan (1–5)', 'Satisfaction (1–5)') %></span></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h2><%= t('Status Lulusan', 'Graduate Status') %></h2><% var mx = Math.max.apply(null, [1].concat(stats.status.map(function (s) { return s.n; }))); stats.status.forEach(function (s) { %><div class="hbar"><span><%= lbl('work', s.work_status) %></span><div class="track"><i style="width:<%= Math.round(s.n / mx * 100) %>%"></i></div><b><%= s.n %></b></div><% }) %><% if (!stats.status.length) { %><p class="muted"><%= t('Belum ada data.', 'No data yet.') %></p><% } %></div>
+    <div class="panel"><h2><%= t('Pengguna Lulusan Terbanyak', 'Top Employers of Graduates') %></h2><% var m2 = Math.max.apply(null, [1].concat(top.map(function (s) { return s.n; }))); top.forEach(function (s) { %><div class="hbar"><span><%= s.org %></span><div class="track"><i style="width:<%= Math.round(s.n / m2 * 100) %>%"></i></div><b><%= s.n %></b></div><% }) %><% if (!top.length) { %><p class="muted"><%= t('Belum ada data penyaluran terverifikasi.', 'No verified placement data yet.') %></p><% } %></div>
+  </div>
+  <% if (reports.length) { %><h2 class="sec-title mt-2 mb-2"><%= t('Laporan Profil Pengguna', 'User Profile Reports') %></h2><div class="grid grid-3"><% reports.forEach(function (r) { %><div class="card"><span class="badge"><%= r.year || '' %></span><h3><%= f(r, 'title') %></h3><p class="meta"><%= f(r, 'summary') %></p><% if (r.file) { %><span class="foot"><a href="<%= r.file %>" target="_blank" rel="noopener"><%= t('Unduh', 'Download') %> →</a></span><% } %></div><% }) %></div><% } %>
+  <% if (testi.length) { %><h2 class="sec-title mt-3 mb-2"><%= t('Suara Pengguna Lulusan', 'Employer Voices') %></h2><% testi.forEach(function (x) { %><blockquote class="quote"><%= f(x, 'quote') %><cite>— <%= x.person_name %><%= x.company_name ? ', ' + x.company_name : '' %></cite></blockquote><% }) %><% } %>
+</div></section>

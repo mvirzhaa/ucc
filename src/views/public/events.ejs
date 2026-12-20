@@ -1,0 +1,17 @@
+<section class="section"><div class="container">
+  <p class="small"><a class="btn btn-line btn-xs" href="/agenda-dan-event/kalender.ics">⬇ <%= t('Langganan kalender (.ics)', 'Subscribe to calendar (.ics)') %></a></p>
+  <h2 class="sec-title mb-2"><%= t('Akan Datang', 'Upcoming') %></h2>
+  <% if (!upcoming.length) { %><p class="muted"><%= t('Belum ada kegiatan terjadwal.', 'Nothing scheduled yet.') %></p><% } %>
+  <% upcoming.forEach(function (e) { %>
+    <div class="event"><div class="date"><b><%= fmtDate(e.start_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(e.start_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+      <div><h3><a href="/agenda-dan-event/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3><div class="meta"><span class="badge"><%= lbl('evt', e.type) %></span> <%= fmtDateTime(e.start_at) %> <%= e.location ? '· ' + e.location : '' %> <%= e.company_name ? '· ' + e.company_name : '' %></div></div>
+      <div class="cta-col"><a class="btn btn-orange btn-sm" href="/agenda-dan-event/event/<%= e.slug %>"><%= t('Detail & Daftar', 'Details & Register') %></a></div></div>
+  <% }) %>
+  <h2 class="sec-title mt-3 mb-2"><%= t('Terbaru Berlalu', 'Recent Past') %></h2>
+  <% if (!past.length) { %><p class="muted"><%= t('Belum ada arsip.', 'No archive yet.') %></p><% } %>
+  <% past.forEach(function (e) { %>
+    <div class="event" style="opacity:.9"><div class="date" style="background:#6b7c76"><b><%= fmtDate(e.start_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(e.start_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+      <div><h3><a href="/agenda-dan-event/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3><div class="meta"><%= lbl('evt', e.type) %> <%= e.location ? '· ' + e.location : '' %></div></div><div></div></div>
+  <% }) %>
+  <p><a class="btn btn-line btn-sm" href="/agenda-dan-event/arsip-dan-rekaman-kegiatan"><%= t('Arsip & rekaman', 'Archive & recordings') %> →</a></p>
+</div></section>

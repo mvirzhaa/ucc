@@ -1,0 +1,7 @@
+<section class="section"><div class="container">
+  <div class="alert info small"><%= t('Hanya dokumen yang ditandai publik oleh admin yang ditampilkan. Dokumen tidak memuat data pribadi lulusan.', 'Only documents marked public by an admin are shown. Documents contain no personal graduate data.') %></div>
+  <% if (!rows.length) { %><p class="muted"><%= t('Belum ada dokumen publik.', 'No public documents yet.') %></p><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Dokumen', 'Document') %></th><th><%= t('Jenis', 'Type') %></th><th><%= t('Mitra', 'Partner') %></th><th><%= t('Nomor', 'Number') %></th><th><%= t('Tanggal', 'Date') %></th><th></th></tr></thead><tbody>
+    <% rows.forEach(function (d) { %><tr><td><strong><%= d.title %></strong></td><td><span class="badge"><%= d.kind.replace(/_/g, ' ') %></span></td><td><%= d.company_name || '—' %></td><td class="small"><%= d.doc_number || '—' %></td><td class="nowrap"><%= d.doc_date ? fmtDate(d.doc_date) : '—' %></td><td><% if (d.file) { %><a class="btn btn-line btn-xs" href="<%= d.file %>" target="_blank" rel="noopener"><%= t('Unduh', 'Download') %></a><% } %></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</div></section>

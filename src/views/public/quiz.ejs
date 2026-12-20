@@ -1,0 +1,36 @@
+<section class="section"><div class="container">
+  <div class="chips mb-2"><a class="chip <%= quiz === 'minat' ? 'on' : '' %>" href="?tes=minat"><%= t('Tes Minat (RIASEC)', 'Interest Test (RIASEC)') %></a><a class="chip <%= quiz === 'kesiapan' ? 'on' : '' %>" href="?tes=kesiapan"><%= t('Kesiapan Kerja', 'Job Readiness') %></a></div>
+  <div class="alert info small"><%= t('Tes ini bersifat indikatif (swa-penilaian), bukan diagnosis atau penentu karier. Gunakan sebagai bahan diskusi dengan konselor.', 'This test is indicative (self-assessment), not a diagnosis or career verdict. Use it as a discussion starter with a counsellor.') %> <%= user ? t('Hasil tersimpan di akun Anda.', 'Results are saved to your account.') : t('Masuk agar hasil tersimpan.', 'Sign in to save results.') %></div>
+  <% if (result) { %>
+    <div class="panel"><h2><%= t('Hasil Anda', 'Your Result') %></h2>
+      <% if (quiz === 'minat') { var mx = Math.max.apply(null, Object.values(result.scores)) || 1; %>
+        <p><%= t('Tiga kode dominan', 'Top three codes') %>: <strong style="font-size:1.4rem"><%= result.summary %></strong></p>
+        <% Object.keys(result.scores).sort(function (a, b) { return result.scores[b] - result.scores[a]; }).forEach(function (k) { var r = RIASEC[k]; %>
+          <div class="hbar"><span><%= k %> · <%= t(r[0], r[1]) %></span><div class="track"><i style="width:<%= Math.round(result.scores[k] / mx * 100) %>%"></i></div><b><%= result.scores[k] %></b></div><div class="small muted" style="margin:-4px 0 8px 0"><%= t(r[2], r[3]) %></div>
+        <% }) %>
+      <% } else { %>
+        <p><%= t('Skor kesiapan rata-rata', 'Average readiness score') %>: <strong style="font-size:1.4rem"><%= result.summary %>%</strong></p>
+        <% Object.keys(result.scores).sort(function (a, b) { return result.scores[a] - result.scores[b]; }).forEach(function (k) { var r = READY[k] || [k, k]; %>
+          <div class="hbar"><span><%= t(r[0], r[1]) %></span><div class="track"><i style="width:<%= result.scores[k] %>%"></i></div><b><%= result.scores[k] %>%</b></div>
+        <% }) %>
+        <p class="small muted"><%= t('Dimensi dengan skor terendah (di atas) adalah prioritas pengembangan. Coba klinik CV, simulasi wawancara, atau modul keterampilan.', 'The lowest-scoring dimensions (above) are development priorities. Try the CV clinic, interview simulation or skill modules.') %></p>
+      <% } %>
+      <p><a class="btn btn-green btn-sm" href="/pengembangan-karier/klinik-cv-dan-portofolio"><%= t('Klinik CV', 'CV Clinic') %></a> <a class="btn btn-line btn-sm" href="/lowongan-dan-magang/katalog-lowongan"><%= t('Cari Lowongan', 'Find Jobs') %></a></p>
+    </div>
+  <% } else if (last) { %>
+    <div class="alert info small"><%= t('Hasil terakhir Anda', 'Your last result') %> (<%= fmtDate(last.created_at) %>): <%= JSON.stringify(last.scores) %></div>
+  <% } %>
+  <%- include('../partials/errors') %>
+  <% if (!questions.length) { %><p class="muted"><%= t('Soal belum tersedia.', 'No questions yet.') %></p><% } else { %>
+  <form class="form" method="post" data-once>
+    <%- include('../partials/csrf') %><input type="hidden" name="quiz" value="<%= quiz %>">
+    <p class="small muted"><%= quiz === 'minat' ? t('Skala: 1 = sangat tidak suka … 5 = sangat suka', 'Scale: 1 = strongly dislike … 5 = strongly like') : t('Skala: 1 = sangat tidak setuju … 5 = sangat setuju', 'Scale: 1 = strongly disagree … 5 = strongly agree') %></p>
+    <% questions.forEach(function (q, i) { %>
+      <fieldset class="likert"><legend><%= i + 1 %>. <%= f(q, 'text') %></legend>
+        <% [1,2,3,4,5].forEach(function (n) { %><label><input type="radio" name="q<%= q.id %>" value="<%= n %>" required> <%= n %></label><% }) %>
+      </fieldset>
+    <% }) %>
+    <div><button class="btn btn-orange" type="submit"><%= t('Lihat Hasil', 'See Result') %></button></div>
+  </form>
+  <% } %>
+</div></section>

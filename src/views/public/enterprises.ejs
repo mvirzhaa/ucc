@@ -1,0 +1,7 @@
+<section class="section"><div class="container">
+  <div class="grid grid-3"><% rows.forEach(function (e) { %>
+    <div class="card"><% if (e.photo) { %><img class="thumb" src="<%= e.photo %>" alt="" loading="lazy"><% } %><span class="badge"><%= e.sector || '' %></span><h3><%= e.name %></h3><p class="meta"><%= t('oleh', 'by') %> <%= e.owner_name %><%= e.city ? ' · ' + e.city : '' %></p><p class="small"><%= f(e, 'description') %></p>
+      <div class="foot meta"><% if (e.website) { %><a href="<%= e.website %>" target="_blank" rel="noopener nofollow"><%= t('Situs', 'Website') %> ↗</a><% } %> <% if (e.instagram) { %> · @<%= e.instagram.replace(/^@/, '') %><% } %></div></div>
+  <% }) %></div>
+  <% if (!rows.length) { %><p class="muted"><%= t('Belum ada usaha alumni yang dipublikasikan.', 'No alumni businesses published yet.') %></p><% } %>
+</div></section>

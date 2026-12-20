@@ -1,0 +1,34 @@
+<h1><%= t('Kurasi & Verifikasi DUDI', 'Partner & Vacancy Curation') %></h1>
+<p class="sub"><%= t('Verifikasi identitas perusahaan (NIB, domain email, kontak) sebelum lowongan tayang. Mitra tepercaya dapat menayangkan lowongan langsung.', 'Verify company identity (NIB, email domain, contact) before vacancies go live. Trusted partners can publish directly.') %></p>
+<% if (!canAct) { %><div class="alert info small"><%= t('Peran Pimpinan: tampilan baca-saja.', 'Leadership role: read-only view.') %></div><% } %>
+<h2 class="sec-title mb-2"><%= t('Perusahaan Menunggu Verifikasi', 'Companies Awaiting Verification') %> (<%= companies.length %>)</h2>
+<% if (!companies.length) { %><p class="muted"><%= t('Tidak ada antrean.', 'Queue is empty.') %></p><% } %>
+<% companies.forEach(function (c) { %><div class="panel"><h3><%= c.name %> <span class="badge gray"><%= c.sector || '—' %></span></h3>
+  <p class="small">NIB: <strong><%= c.nib || '—' %></strong> · <%= c.city || '' %> · <%= c.website ? c.website : '—' %><br><%= t('Kontak', 'Contact') %>: <%= c.contact_name || '—' %> · <%= c.contact_email || '—' %> · <%= c.contact_phone || '—' %> · <%= c.accounts %> <%= t('akun', 'account(s)') %></p>
+  <p class="small pre"><%= c.description_id || '' %></p>
+  <% if (canAct) { %><form method="post" class="form" data-once action="/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi/perusahaan/<%= c.id %>/verifikasi"><%- include('../partials/csrf') %>
+    <label class="fld"><span><%= t('Catatan (wajib bila ditolak)', 'Note (required if rejected)') %></span><input type="text" name="note" maxlength="500"></label>
+    <button class="btn btn-green btn-sm" type="submit"><%= t('Verifikasi', 'Verify') %></button>
+    <button class="btn btn-line btn-sm" type="submit" formaction="/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi/perusahaan/<%= c.id %>/tolak"><%= t('Tolak', 'Reject') %></button></form><% } %></div><% }) %>
+
+<h2 class="sec-title mt-3 mb-2"><%= t('Lowongan Menunggu Kurasi', 'Vacancies Awaiting Review') %> (<%= vacancies.length %>)</h2>
+<% if (!vacancies.length) { %><p class="muted"><%= t('Tidak ada antrean.', 'Queue is empty.') %></p><% } %>
+<% vacancies.forEach(function (v) { %><div class="panel"><h3><%= v.title %> <span class="badge"><%= lbl('cat', v.category) %></span></h3>
+  <p class="small"><strong><%= v.company_name %></strong> <span class="badge <%= v.company_status === 'verified' ? '' : 'orange' %>"><%= lbl('cstat', v.company_status) %></span> · <%= lbl('emp', v.employment_type) %> · <%= v.city || '' %> · <%= t('Batas', 'Deadline') %>: <%= v.deadline ? fmtDate(v.deadline) : '—' %></p>
+  <p class="small"><strong><%= t('Gaji', 'Salary') %>:</strong> <%= v.salary_min || v.salary_max ? rupiah(v.salary_min) + ' – ' + rupiah(v.salary_max) : t('tidak dicantumkan', 'not stated') %> · <strong><%= t('Keahlian', 'Skills') %>:</strong> <%= v.skills || '—' %></p>
+  <p class="small pre"><%= v.description_id %></p>
+  <% if (canAct) { %><form method="post" class="form" data-once action="/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi/lowongan/<%= v.id %>/tayang"><%- include('../partials/csrf') %>
+    <label class="fld"><span><%= t('Catatan (wajib bila ditolak)', 'Note (required if rejected)') %></span><input type="text" name="note" maxlength="500"></label>
+    <button class="btn btn-green btn-sm" type="submit"><%= t('Tayangkan', 'Publish') %></button>
+    <button class="btn btn-line btn-sm" type="submit" formaction="/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi/lowongan/<%= v.id %>/tolak"><%= t('Tolak', 'Reject') %></button></form><% } %></div><% }) %>
+
+<h2 class="sec-title mt-3 mb-2"><%= t('Laporan Lowongan Fiktif / Pelanggaran', 'Fake-Vacancy / Violation Reports') %> (<%= reports.length %>)</h2>
+<% if (!reports.length) { %><p class="muted">—</p><% } else { %><div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Tiket', 'Ticket') %></th><th><%= t('Alasan', 'Reason') %></th><th><%= t('Lowongan / perusahaan', 'Vacancy / company') %></th><th><%= t('Rincian', 'Details') %></th><th>Status</th></tr></thead><tbody>
+  <% reports.forEach(function (r) { %><tr><td><strong><%= r.ticket_code %></strong><div class="small muted"><%= fmtDate(r.created_at) %></div></td><td><%= lbl('reason', r.reason) %></td><td class="small"><%= r.vacancy_title || '—' %><br><%= r.company_name || '' %></td><td class="small pre"><%= r.details %></td><td><span class="badge orange"><%= r.status %></span></td></tr><% }) %></tbody></table></div>
+  <p class="small muted"><%= t('Tindak lanjut laporan dilakukan lewat menu CMS → Laporan lowongan.', 'Follow up reports in CMS → Vacancy reports.') %></p><% } %>
+
+<h2 class="sec-title mt-3 mb-2"><%= t('Riwayat Keputusan Terbaru', 'Recent Decisions') %></h2>
+<div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Perusahaan', 'Company') %></th><th>Status</th><th><%= t('Tepercaya', 'Trusted') %></th><th></th></tr></thead><tbody>
+  <% recentDone.forEach(function (c) { %><tr><td><%= c.name %></td><td><span class="badge <%= c.status === 'verified' ? '' : 'gray' %>"><%= lbl('cstat', c.status) %></span></td><td><%= c.trusted ? '★' : '' %></td>
+    <td><% if (canAct && c.status === 'verified') { %><form method="post" style="display:inline" action="/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi/perusahaan/<%= c.id %>/<%= c.trusted ? 'cabut-tepercaya' : 'tepercaya' %>"><%- include('../partials/csrf') %><button class="btn btn-line btn-xs" type="submit"><%= c.trusted ? t('Cabut tepercaya', 'Revoke trusted') : t('Jadikan tepercaya', 'Mark trusted') %></button></form>
+      <form method="post" style="display:inline" data-confirm="<%= t('Tangguhkan perusahaan ini dan tutup lowongannya?', 'Suspend this company and close its vacancies?') %>" action="/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi/perusahaan/<%= c.id %>/tangguhkan"><%- include('../partials/csrf') %><button class="btn btn-line btn-xs" type="submit"><%= t('Tangguhkan', 'Suspend') %></button></form><% } %></td></tr><% }) %></tbody></table></div>

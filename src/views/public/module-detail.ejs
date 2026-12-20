@@ -1,0 +1,10 @@
+<section class="section"><div class="container" style="max-width:860px">
+  <div class="chips"><span class="badge"><%= lbl('skillcat', m.category) %></span><% if (m.duration_min) { %><span class="badge gray"><%= m.duration_min %> <%= t('menit', 'min') %></span><% } %><% if (done) { %><span class="badge">✔ <%= t('Selesai', 'Completed') %></span><% } %></div>
+  <% if (m.video_url && youtubeId(m.video_url)) { %><div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/<%= youtubeId(m.video_url) %>" title="<%= f(m, 'title') %>" loading="lazy" allowfullscreen></iframe></div><% } %>
+  <div class="prose mt-2"><%- f(m, 'body') || '<p>' + (f(m, 'summary') || '') + '</p>' %></div>
+  <% if (!done) { %>
+    <% if (user) { %><form method="post" action="/pengembangan-karier/modul-keterampilan-industri/<%= m.slug %>/selesai" data-once><%- include('../partials/csrf') %><button class="btn btn-orange" type="submit"><%= t('Tandai Selesai', 'Mark as Complete') %></button></form>
+    <% } else { %><a class="btn btn-line" href="/masuk?next=<%= encodeURIComponent(currentUrl) %>"><%= t('Masuk untuk menyimpan progres', 'Sign in to save progress') %></a><% } %>
+  <% } %>
+  <p class="mt-2"><a href="/pengembangan-karier/modul-keterampilan-industri">← <%= t('Semua modul', 'All modules') %></a></p>
+</div></section>

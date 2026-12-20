@@ -1,0 +1,43 @@
+<section class="section"><div class="container"><div class="two" style="grid-template-columns:1.6fr 1fr">
+  <div>
+    <% if (page && f(page, 'body')) { %><div class="prose mb-2"><%- f(page, 'body') %></div><% } %>
+    <% if (!user) { %>
+      <div class="alert info"><%= t('Untuk mengisi tracer study, masuk atau daftar sebagai mahasiswa/alumni.', 'To fill in the tracer study, sign in or register as a student/alumnus.') %> <a class="btn btn-orange btn-sm" href="/masuk?next=<%= encodeURIComponent(currentUrl) %>"><%= t('Masuk', 'Sign in') %></a> <a class="btn btn-line btn-sm" href="/daftar"><%= t('Daftar', 'Register') %></a></div>
+    <% } else if (user.role !== 'mahasiswa') { %>
+      <div class="alert warn"><%= t('Tracer study diisi oleh akun mahasiswa/alumni.', 'The tracer study is for student/alumni accounts.') %></div>
+    <% } else { %>
+      <%- include('../partials/errors') %>
+      <% if (mine) { %><div class="alert success"><%= t('Anda sudah mengisi tracer study tahun', 'You already completed the tracer study for') %> <%= year %>. <%= t('Anda dapat memperbarui jawaban di bawah.', 'You can update your answers below.') %></div><% } %>
+      <form class="form" method="post" data-once>
+        <%- include('../partials/csrf') %>
+        <div class="row">
+          <label class="fld"><span class="req"><%= t('Program studi', 'Study programme') %></span><select name="prodi_id" required><option value=""><%= t('— pilih —', '— choose —') %></option><% prodi.forEach(function (p) { %><option value="<%= p.id %>" <%= Number(form.prodi_id) === p.id ? 'selected' : '' %>><%= p.level %> <%= p.name %> (<%= p.code %>)</option><% }) %></select></label>
+          <label class="fld"><span class="req"><%= t('Tahun lulus', 'Graduation year') %></span><input type="number" name="grad_year" required min="1980" max="<%= year + 1 %>" value="<%= form.grad_year || '' %>"></label>
+        </div>
+        <label class="fld"><span class="req"><%= t('Status saat ini', 'Current status') %></span><select name="work_status" required><option value=""><%= t('— pilih —', '— choose —') %></option><% ['bekerja','wirausaha','studi_lanjut','mencari','belum_mencari'].forEach(function (x) { %><option value="<%= x %>" <%= form.work_status === x ? 'selected' : '' %>><%= lbl('work', x) %></option><% }) %></select></label>
+        <div class="row">
+          <label class="fld"><span><%= t('Masa tunggu mendapat pekerjaan pertama (bulan)', 'Months to first job') %></span><input type="number" name="months_to_job" min="0" max="120" value="<%= form.months_to_job === null || form.months_to_job === undefined ? '' : form.months_to_job %>"></label>
+          <label class="fld"><span><%= t('Rentang pendapatan per bulan', 'Monthly income range') %></span><select name="salary_range"><option value=""><%= t('Tidak menjawab', 'Prefer not to say') %></option><% ['<3','3-5','5-8','8-12','>12'].forEach(function (x) { %><option value="<%= x %>" <%= form.salary_range === x ? 'selected' : '' %>><%= lbl('salary', x) %></option><% }) %></select></label>
+        </div>
+        <div class="row">
+          <label class="fld"><span><%= t('Perusahaan / instansi / usaha', 'Employer / organisation / business') %></span><input type="text" name="employer" maxlength="160" value="<%= form.employer || '' %>"></label>
+          <label class="fld"><span><%= t('Jabatan', 'Job title') %></span><input type="text" name="job_title" maxlength="120" value="<%= form.job_title || '' %>"></label>
+        </div>
+        <div class="row">
+          <label class="fld"><span><%= t('Sektor', 'Sector') %></span><input type="text" name="sector" maxlength="100" value="<%= form.sector || '' %>"></label>
+          <label class="fld"><span><%= t('Kota', 'City') %></span><input type="text" name="city" maxlength="80" value="<%= form.city || '' %>"></label>
+        </div>
+        <div class="row">
+          <label class="fld"><span><%= t('Kesesuaian bidang studi dengan pekerjaan (1–5)', 'Field relevance (1–5)') %></span><select name="field_relevance"><option value="">—</option><% [1,2,3,4,5].forEach(function (n) { %><option <%= Number(form.field_relevance) === n ? 'selected' : '' %>><%= n %></option><% }) %></select></label>
+          <label class="fld"><span><%= t('Kepuasan terhadap bekal kuliah (1–5)', 'Satisfaction with preparation (1–5)') %></span><select name="satisfaction"><option value="">—</option><% [1,2,3,4,5].forEach(function (n) { %><option <%= Number(form.satisfaction) === n ? 'selected' : '' %>><%= n %></option><% }) %></select></label>
+        </div>
+        <label class="fld"><span><%= t('Kesesuaian jenjang pekerjaan', 'Job level vs. qualification') %></span><select name="level_match"><option value="">—</option><% ['lebih_tinggi','sesuai','lebih_rendah'].forEach(function (x) { %><option value="<%= x %>" <%= form.level_match === x ? 'selected' : '' %>><%= lbl('match', x) %></option><% }) %></select></label>
+        <label class="fld"><span><%= t('Kompetensi yang kurang dibekali kampus', 'Competencies the university under-delivered') %></span><textarea name="skills_gap" rows="3" maxlength="1000"><%= form.skills_gap || '' %></textarea></label>
+        <label class="fld"><span><%= t('Masukan untuk UIKA', 'Feedback for UIKA') %></span><textarea name="feedback" rows="3" maxlength="1500"><%= form.feedback || '' %></textarea></label>
+        <div><button class="btn btn-orange" type="submit"><%= t('Simpan Jawaban', 'Save Answers') %></button></div>
+      </form>
+    <% } %>
+  </div>
+  <aside><div class="panel"><h2 style="font-size:1.05rem"><%= t('Mengapa penting?', 'Why it matters') %></h2><p class="small"><%= t('Hasil tracer study dipakai untuk akreditasi, pengembangan kurikulum, dan layanan karier. Laporan publik hanya menampilkan data agregat tanpa identitas.', 'Tracer results inform accreditation, curricula and career services. Public reports show aggregate data only, without identities.') %></p>
+    <div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><b><%= agg.n %></b><span><%= t('Responden', 'Respondents') %></span></div><div class="kpi"><b><%= agg.n ? Math.round(agg.productive / agg.n * 100) : 0 %>%</b><span><%= t('Bekerja/wirausaha/studi', 'Working/business/study') %></span></div></div></div></aside>
+</div></div></section>

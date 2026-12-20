@@ -1,0 +1,8 @@
+<section class="section"><div class="container">
+  <% if (page && f(page, 'body')) { %><div class="prose mb-2"><%- f(page, 'body') %></div><% } %>
+  <% var any = false; [['magang_semester', t('Magang Semester / MBKM', 'Semester / MBKM Internships')], ['magang_riset', t('Magang Riset', 'Research Internships')], ['proyek_industri', t('Proyek Industri', 'Industry Projects')]].forEach(function (g) { var list = groups[g[0]]; if (list.length) any = true; %>
+    <h2 class="sec-title mt-3 mb-2"><%= g[1] %></h2>
+    <% if (!list.length) { %><p class="muted"><%= t('Belum ada program pada kategori ini.', 'No programmes in this category yet.') %></p><% } %>
+    <div class="grid grid-3"><% list.forEach(function (v) { %><%- include('../partials/vac-card', { v: v }) %><% }) %></div>
+  <% }) %>
+</div></section>

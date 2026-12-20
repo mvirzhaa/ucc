@@ -1,0 +1,17 @@
+<% function bars(list, labelFn) { var mx = Math.max.apply(null, [1].concat(list.map(function (s) { return s.n; }))); return list.map(function (s) { return '<div class="hbar"><span>' + labelFn(s.label).replace(/</g, '&lt;') + '</span><div class="track"><i style="width:' + Math.round(s.n / mx * 100) + '%"></i></div><b>' + s.n + '</b></div>'; }).join('') || '<p class="muted">—</p>'; } %>
+<section class="section"><div class="container">
+  <div class="alert info small"><%= t('Dihitung otomatis dari lowongan aktif di platform UCC dan data penyaluran terverifikasi — bukan survei pasar kerja nasional.', 'Computed automatically from active UCC listings and verified placements — not a national labour-market survey.') %></div>
+  <div class="two">
+    <div class="panel"><h2><%= t('Sektor Industri Perekrut', 'Hiring Sectors') %></h2><%- bars(sectors, function (x) { return x; }) %></div>
+    <div class="panel"><h2><%= t('Keterampilan Paling Dicari', 'Most Requested Skills') %></h2><%- bars(skills, function (x) { return x; }) %></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h2><%= t('Tipe Pekerjaan', 'Job Types') %></h2><%- bars(types, function (x) { return lbl('emp', x); }) %></div>
+    <div class="panel"><h2><%= t('Kota Lowongan', 'Cities') %></h2><%- bars(cities, function (x) { return x; }) %></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h2><%= t('Jenis Penyaluran Terverifikasi', 'Verified Placement Types') %></h2><%- bars(kinds, function (x) { return lbl('place', x); }) %></div>
+    <div class="panel"><h2><%= t('Penyaluran per Tahun', 'Placements per Year') %></h2><%- bars(byYear, function (x) { return String(x); }) %></div>
+  </div>
+  <% if (imgs.length) { %><h2 class="sec-title mt-3 mb-2"><%= t('Infografis', 'Infographics') %></h2><div class="grid grid-3"><% imgs.forEach(function (p) { %><div class="card"><% if (p.image) { %><img class="thumb" src="<%= p.image %>" alt="<%= f(p, 'title') %>" loading="lazy"><% } %><h3><%= f(p, 'title') %></h3><p class="meta"><%= f(p, 'summary') %></p></div><% }) %></div><% } %>
+</div></section>

@@ -1,0 +1,31 @@
+<section class="section"><div class="container"><div class="two" style="grid-template-columns:1.6fr 1fr">
+  <div>
+    <%- include('../partials/errors') %>
+    <% if (user) { %><div class="alert warn"><%= t('Anda sedang masuk sebagai', 'You are signed in as') %> <strong><%= user.name %></strong>. <%= t('Keluar terlebih dahulu bila ingin mendaftarkan perusahaan baru.', 'Sign out first to register a new company.') %></div><% } else { %>
+    <form class="form" method="post" data-once>
+      <%- include('../partials/csrf') %>
+      <div class="hp" aria-hidden="true"><label>Url <input type="text" name="website_hp" tabindex="-1" autocomplete="off"></label></div>
+      <h2 class="sec-title"><%= t('Data Perusahaan', 'Company Details') %></h2>
+      <label class="fld"><span class="req"><%= t('Nama perusahaan / instansi', 'Company / organisation name') %></span><input type="text" name="name" required maxlength="160" value="<%= form.name || '' %>"></label>
+      <div class="row"><label class="fld"><span class="req"><%= t('Sektor industri', 'Industry sector') %></span><input type="text" name="sector" required maxlength="80" value="<%= form.sector || '' %>" placeholder="<%= t('mis. Manufaktur, Perbankan', 'e.g. Manufacturing, Banking') %>"></label>
+      <label class="fld"><span class="req"><%= t('Skala usaha', 'Size') %></span><select name="size" required><option value=""><%= t('— pilih —', '— choose —') %></option><% ['mikro','kecil','menengah','besar'].forEach(function (x) { %><option value="<%= x %>" <%= form.size === x ? 'selected' : '' %>><%= lbl('size', x) %></option><% }) %></select></label></div>
+      <div class="row"><label class="fld"><span class="req"><%= t('Kota', 'City') %></span><input type="text" name="city" required maxlength="80" value="<%= form.city || '' %>"></label>
+      <label class="fld"><span><%= t('Situs web', 'Website') %></span><input type="url" name="website" maxlength="300" value="<%= form.website || '' %>" placeholder="https://"></label></div>
+      <label class="fld"><span>NIB / <%= t('identitas usaha', 'business ID') %></span><input type="text" name="nib" maxlength="40" value="<%= form.nib || '' %>"></label>
+      <label class="fld"><span><%= t('Profil singkat', 'Short profile') %></span><textarea name="description" rows="4" maxlength="2000"><%= form.description || '' %></textarea></label>
+      <h2 class="sec-title mt-2"><%= t('Narahubung & Akun', 'Contact & Account') %></h2>
+      <div class="row"><label class="fld"><span class="req"><%= t('Nama narahubung', 'Contact name') %></span><input type="text" name="contact_name" required maxlength="120" value="<%= form.contact_name || '' %>"></label>
+      <label class="fld"><span class="req">Email</span><input type="email" name="contact_email" required value="<%= form.contact_email || '' %>"></label></div>
+      <label class="fld"><span class="req"><%= t('Telepon / WhatsApp', 'Phone / WhatsApp') %></span><input type="tel" name="contact_phone" required maxlength="20" value="<%= form.contact_phone || '' %>"></label>
+      <div class="row"><label class="fld"><span class="req"><%= t('Kata sandi', 'Password') %></span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+      <label class="fld"><span class="req"><%= t('Ulangi kata sandi', 'Repeat password') %></span><input type="password" name="password2" required minlength="8" autocomplete="new-password"></label></div>
+      <label class="check"><input type="checkbox" name="agree" value="1" required> <span><%= t('Saya menyetujui', 'I accept the') %> <a href="/profil/tata-kelola-kerja-sama-dudi" target="_blank"><%= t('tata kelola kerja sama', 'partnership governance') %></a> <%= t('dan', 'and') %> <a href="/profil/kebijakan-privasi-dan-perlindungan-data" target="_blank"><%= t('kebijakan privasi', 'privacy policy') %></a>.</span></label>
+      <div><button class="btn btn-orange" type="submit"><%= t('Daftarkan Perusahaan', 'Register Company') %></button></div>
+    </form>
+    <% } %>
+  </div>
+  <div>
+    <% if (page && f(page, 'body')) { %><div class="panel prose"><%- f(page, 'body') %></div><% } %>
+    <div class="panel"><h2 style="font-size:1.05rem"><%= t('Alur Verifikasi', 'Verification Flow') %></h2><ol class="small"><li><%= t('Daftar & lengkapi data perusahaan.', 'Register and complete company data.') %></li><li><%= t('Tim UCC memeriksa identitas & kontak.', 'UCC checks identity and contacts.') %></li><li><%= t('Setelah terverifikasi, lowongan dapat dipasang.', 'Once verified, you can post openings.') %></li></ol></div>
+  </div>
+</div></div></section>

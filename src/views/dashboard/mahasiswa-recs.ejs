@@ -1,0 +1,9 @@
+<h1><%= t('Rekomendasi Lowongan', 'Job Recommendations') %></h1>
+<p class="sub"><%= t('Dicocokkan dari keahlian, fakultas/prodi, kota, dan tipe pekerjaan di CV digital Anda. Skor bersifat panduan, bukan jaminan.', 'Matched from the skills, faculty/programme, city and job types in your digital CV. Scores are guidance, not guarantees.') %></p>
+<% if (!recs.hasProfile) { %><div class="alert warn"><%= t('Tambahkan keahlian pada CV digital agar rekomendasi lebih akurat.', 'Add skills to your digital CV for more accurate recommendations.') %> <a href="/dashboard/mahasiswa-alumni/profil-dan-cv-digital"><%= t('Edit CV', 'Edit CV') %></a></div><% } %>
+<% if (!recs.items.length) { %><div class="alert info"><%= t('Belum ada lowongan yang cocok saat ini.', 'No matching openings right now.') %></div><% } %>
+<div class="grid grid-2">
+  <% recs.items.forEach(function (v) { %><div><%- include('../partials/vac-card', { v: v }) %>
+    <p class="small muted" style="margin:-6px 4px 12px"><strong><%= t('Alasan', 'Why') %>:</strong>
+      <% v.why.forEach(function (w) { %><%= ({ skills: t('keahlian cocok', 'skills match') + ' (' + (w.v || []).join(', ') + ')', faculty: t('sesuai fakultas', 'your faculty'), prodi: t('sesuai prodi', 'your programme'), city: t('kota diminati', 'preferred city'), type: t('tipe diminati', 'preferred type') })[w.k] %> · <% }) %></p></div><% }) %>
+</div>

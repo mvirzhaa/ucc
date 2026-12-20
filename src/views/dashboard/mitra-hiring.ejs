@@ -1,0 +1,17 @@
+<h1><%= t('Penjadwalan Campus Hiring', 'Campus Hiring Scheduling') %></h1>
+<p class="sub"><%= t('Ajukan sesi campus hiring, job talk, booth, atau walk-in interview. UCC akan menanggapi dan menjadwalkannya di kalender agenda.', 'Request a campus hiring, job talk, booth or walk-in interview. UCC will respond and schedule it on the event calendar.') %></p>
+<%- include('../partials/errors') %>
+<div class="two"><div class="panel"><h2><%= t('Ajukan Baru', 'New Request') %></h2>
+  <form class="form" method="post" data-once><%- include('../partials/csrf') %>
+    <div class="row"><label class="fld"><span class="req"><%= t('Jenis kegiatan', 'Activity type') %></span><select name="kind"><% ['campus_hiring','job_talk','booth','walk_in'].forEach(function (k) { %><option value="<%= k %>" <%= form.kind === k ? 'selected' : '' %>><%= lbl('evt', k) %></option><% }) %></select></label>
+    <label class="fld"><span class="req"><%= t('Tanggal diinginkan', 'Preferred date') %></span><input type="date" name="preferred_date" required value="<%= form.preferred_date || '' %>"></label></div>
+    <label class="fld"><span><%= t('Paket', 'Package') %></span><select name="package_id"><option value=""><%= t('— tanpa paket —', '— none —') %></option><% packages.forEach(function (p) { %><option value="<%= p.id %>" <%= Number(form.package_id) === p.id ? 'selected' : '' %>><%= p.name_id %> <%= p.price_text ? '(' + p.price_text + ')' : '' %></option><% }) %></select></label>
+    <label class="fld"><span><%= t('Target program studi', 'Target programmes') %></span><input type="text" name="target_prodi" maxlength="300" value="<%= form.target_prodi || '' %>" list="prodi-list"><datalist id="prodi-list"><% prodi.forEach(function (p) { %><option value="<%= p.name %>"></option><% }) %></datalist></label>
+    <label class="fld"><span><%= t('Perkiraan peserta', 'Expected participants') %></span><input type="number" name="expected_participants" min="1" max="5000" value="<%= form.expected_participants || '' %>"></label>
+    <label class="fld"><span><%= t('Rincian kebutuhan', 'Details') %></span><textarea name="details" rows="4" maxlength="2000"><%= form.details || '' %></textarea></label>
+    <button class="btn btn-orange" type="submit"><%= t('Kirim Pengajuan', 'Submit Request') %></button></form></div>
+<div class="panel"><h2><%= t('Riwayat Pengajuan', 'Request History') %></h2>
+  <% if (!requests.length) { %><p class="muted"><%= t('Belum ada pengajuan.', 'No requests yet.') %></p><% } %>
+  <% requests.forEach(function (r) { %><div class="card plain" style="margin-bottom:8px"><strong><%= lbl('evt', r.kind) %></strong> <span class="badge <%= r.status === 'disetujui' || r.status === 'dijadwalkan' ? '' : 'gray' %>"><%= r.status %></span><div class="small muted"><%= r.preferred_date ? fmtDate(r.preferred_date) : '' %> <%= r.package_name ? '· ' + r.package_name : '' %></div>
+    <% if (r.admin_note) { %><div class="small"><strong>UCC:</strong> <%= r.admin_note %></div><% } %>
+    <% if (r.event_slug) { %><div class="small"><a href="/agenda-dan-event/event/<%= r.event_slug %>"><%= r.event_title %></a> · <%= fmtDateTime(r.start_at) %></div><% } %></div><% }) %></div></div>

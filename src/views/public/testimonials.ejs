@@ -1,0 +1,14 @@
+<section class="section"><div class="container">
+  <% if (!rows.length) { %><div class="alert info"><%= t('Belum ada testimoni yang dipublikasikan.', 'No testimonials published yet.') %></div><% } %>
+  <div class="grid grid-2">
+    <% rows.forEach(function (x) { %>
+      <div class="card">
+        <blockquote class="quote"><%= f(x, 'quote') %></blockquote>
+        <% if (f(x, 'body')) { %><p class="small muted"><%= f(x, 'body') %></p><% } %>
+        <% if (x.career_path) { %><p class="small"><span class="badge orange"><%= t('Jejak karier', 'Career path') %></span> <%= x.career_path %></p><% } %>
+        <div class="person"><% if (x.photo) { %><img class="avatar" src="<%= x.photo %>" alt=""><% } else { %><div class="avatar" aria-hidden="true"><%= x.person_name.charAt(0) %></div><% } %>
+          <div><strong><%= x.person_name %></strong><div class="meta"><%= [x.role_label, x.company_name, x.prodi_name].filter(Boolean).join(' · ') %></div></div></div>
+      </div>
+    <% }) %>
+  </div>
+</div></section>

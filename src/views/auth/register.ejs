@@ -1,0 +1,30 @@
+<section class="section"><div class="container" style="max-width:600px">
+  <div class="panel">
+    <%- include('../partials/errors') %>
+    <form class="form" method="post" action="/daftar" data-once>
+      <%- include('../partials/csrf') %>
+      <input type="hidden" name="next" value="<%= next %>">
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="fld"><span class="req"><%= t('Nama lengkap', 'Full name') %></span><input type="text" name="name" required maxlength="120" value="<%= form.name || '' %>"></label>
+      <div class="row">
+        <label class="fld"><span class="req">Email</span><input type="email" name="email" required autocomplete="username" value="<%= form.email || '' %>"></label>
+        <label class="fld"><span>NIM</span><input type="text" name="nim" maxlength="30" value="<%= form.nim || '' %>"></label>
+      </div>
+      <div class="row">
+        <label class="fld"><span><%= t('WhatsApp / HP', 'Phone') %></span><input type="tel" name="phone" maxlength="30" value="<%= form.phone || '' %>"></label>
+        <label class="fld"><span><%= t('Program studi', 'Study programme') %></span><select name="prodi_id"><option value=""><%= t('— pilih —', '— choose —') %></option>
+          <% var lastF = null; prodi.forEach(function (p) { if (p.faculty_id !== lastF) { if (lastF !== null) { %></optgroup><% } lastF = p.faculty_id; %><optgroup label="<%= p.faculty_name %>"><% } %><option value="<%= p.id %>" <%= String(form.prodi_id || '') === String(p.id) ? 'selected' : '' %>><%= p.level %> <%= p.name %></option><% }) %><% if (lastF !== null) { %></optgroup><% } %></select></label>
+      </div>
+      <div class="row">
+        <label class="fld"><span><%= t('Status', 'Status') %></span><select name="is_alumni"><option value="0" <%= !form.is_alumni ? 'selected' : '' %>><%= t('Mahasiswa aktif', 'Current student') %></option><option value="1" <%= form.is_alumni ? 'selected' : '' %>><%= t('Alumni', 'Alumnus / alumna') %></option></select></label>
+        <label class="fld"><span><%= t('Tahun lulus (alumni) / perkiraan', 'Graduation year (alumni) / expected') %></span><input type="number" name="grad_year" min="1980" max="2040" value="<%= form.grad_year || '' %>"></label>
+      </div>
+      <div class="row">
+        <label class="fld"><span class="req"><%= t('Kata sandi (min. 8 karakter)', 'Password (min. 8 chars)') %></span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <label class="fld"><span class="req"><%= t('Ulangi kata sandi', 'Repeat password') %></span><input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="agree" value="1" required><span><%= t('Saya menyetujui', 'I agree to the') %> <a href="/profil/kebijakan-privasi-dan-perlindungan-data" target="_blank" rel="noopener"><%= t('kebijakan privasi & perlindungan data', 'privacy & data protection policy') %></a>.</span></label>
+      <button class="btn btn-orange" type="submit"><%= t('Buat Akun', 'Create Account') %></button>
+    </form>
+  </div>
+</div></section>

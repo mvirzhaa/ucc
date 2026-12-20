@@ -1,0 +1,21 @@
+<section class="section"><div class="container"><div class="two" style="grid-template-columns:1.6fr 1fr">
+  <div>
+    <%- include('../partials/errors') %>
+    <form class="form" method="post" data-once>
+      <%- include('../partials/csrf') %>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="row"><label class="fld"><span class="req"><%= t('Nama', 'Name') %></span><input type="text" name="name" required maxlength="120" value="<%= form.name || '' %>"></label>
+      <label class="fld"><span class="req">Email</span><input type="email" name="email" required value="<%= form.email || '' %>"></label></div>
+      <div class="row"><label class="fld"><span><%= t('Saya adalah', 'I am a') %></span><select name="audience"><% [['mahasiswa', t('Mahasiswa', 'Student')], ['alumni', 'Alumni'], ['mitra', t('Mitra DUDI', 'Industry partner')], ['lainnya', t('Lainnya', 'Other')]].forEach(function (a) { %><option value="<%= a[0] %>" <%= form.audience === a[0] ? 'selected' : '' %>><%= a[1] %></option><% }) %></select></label>
+      <label class="fld"><span><%= t('Kategori', 'Category') %></span><select name="category"><% ['Konseling karier', 'Lowongan & magang', 'Tracer study', 'Mitra & rekrutmen', 'Teknis / akun', 'Lainnya'].forEach(function (c) { %><option <%= form.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label></div>
+      <label class="fld"><span class="req"><%= t('Subjek', 'Subject') %></span><input type="text" name="subject" required minlength="5" maxlength="160" value="<%= form.subject || '' %>"></label>
+      <label class="fld"><span class="req"><%= t('Pesan', 'Message') %></span><textarea name="message" rows="6" required minlength="15" maxlength="3000"><%= form.message || '' %></textarea></label>
+      <div><button class="btn btn-orange" type="submit"><%= t('Kirim Tiket', 'Send Ticket') %></button></div>
+    </form>
+  </div>
+  <div>
+    <div class="panel"><h2 style="font-size:1.05rem"><%= t('Kontak Langsung', 'Direct Contact') %></h2>
+      <p class="small mb-0"><%= setting('address') %></p><p class="small mb-0">✉ <a href="mailto:<%= setting('email') %>"><%= setting('email') %></a></p><p class="small mb-0">☎ <%= setting('phone') %></p><p class="small muted"><%= setting('hours') %></p></div>
+    <%- include('../partials/ticket-box', { prefix: 'TKT' }) %>
+  </div>
+</div></div></section>

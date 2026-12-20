@@ -1,0 +1,27 @@
+<h1><%= title %></h1>
+<p class="sub"><%= t('Ringkasan operasional UCC', 'UCC operational overview') %></p>
+<div class="kpis">
+  <div class="kpi"><b><%= kpi.pending_companies %></b><span><%= t('Mitra menunggu verifikasi', 'Partners awaiting review') %></span></div>
+  <div class="kpi"><b><%= kpi.pending_vacancies %></b><span><%= t('Lowongan menunggu kurasi', 'Vacancies awaiting review') %></span></div>
+  <div class="kpi"><b><%= kpi.new_reports %></b><span><%= t('Laporan lowongan baru', 'New vacancy reports') %></span></div>
+  <div class="kpi"><b><%= kpi.new_tickets %></b><span><%= t('Tiket baru', 'New tickets') %></span></div>
+  <div class="kpi"><b><%= kpi.new_talent %> / <%= kpi.new_hiring %></b><span><%= t('Permintaan kandidat / campus hiring', 'Talent / hiring requests') %></span></div>
+</div>
+<div class="kpis">
+  <div class="kpi"><b><%= kpi.partners %></b><span><%= t('Mitra terverifikasi', 'Verified partners') %></span></div>
+  <div class="kpi"><b><%= kpi.live_vacancies %></b><span><%= t('Lowongan tayang', 'Live vacancies') %></span></div>
+  <div class="kpi"><b><%= kpi.apps_30d %></b><span><%= t('Lamaran 30 hari', 'Applications 30d') %></span></div>
+  <div class="kpi"><b><%= kpi.users %></b><span><%= t('Pengguna terdaftar', 'Registered users') %></span></div>
+  <div class="kpi"><b><%= iku.tot.pct === null ? '—' : iku.tot.pct + '%' %></b><span>IKU <%= ikuYear %> (<%= t('terverifikasi, indikatif', 'verified, indicative') %>)</span></div>
+</div>
+<div class="two">
+  <div class="panel"><h2><%= t('Lamaran per Bulan', 'Applications per Month') %></h2><% var mx = Math.max.apply(null, [1].concat(monthly.map(function (m) { return m.n; }))); monthly.forEach(function (m) { %><div class="hbar"><span><%= m.label %></span><div class="track"><i style="width:<%= Math.round(m.n / mx * 100) %>%"></i></div><b><%= m.n %></b></div><% }) %></div>
+  <div class="panel"><h2><%= t('Perlu Tindakan', 'Needs Action') %></h2>
+    <% companies.forEach(function (c) { %><p class="small"><span class="badge orange"><%= t('Mitra', 'Partner') %></span> <%= c.name %> <span class="muted"><%= c.sector || '' %></span></p><% }) %>
+    <% reports.forEach(function (r) { %><p class="small"><span class="badge orange"><%= t('Laporan', 'Report') %></span> <%= r.ticket_code %> · <%= lbl('reason', r.reason) %> <span class="muted"><%= r.company_name || '' %></span></p><% }) %>
+    <% if (!companies.length && !reports.length) { %><p class="muted"><%= t('Tidak ada antrean.', 'Nothing in the queue.') %></p><% } %>
+    <a class="btn btn-orange btn-sm" href="/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi"><%= t('Buka kurasi', 'Open curation') %></a></div>
+</div>
+<div class="panel"><h2><%= t('Event Terdekat', 'Upcoming Events') %></h2>
+  <% if (!upcoming.length) { %><p class="muted">—</p><% } %>
+  <% upcoming.forEach(function (e) { %><p class="small"><strong><%= e.title_id %></strong> · <%= fmtDateTime(e.start_at) %> · <%= e.registered %><%= e.quota ? '/' + e.quota : '' %> <%= t('terdaftar', 'registered') %></p><% }) %></div>

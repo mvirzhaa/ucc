@@ -1,0 +1,10 @@
+<section class="section"><div class="container">
+  <form class="filters" method="get"><label class="fld" style="flex:2"><span><%= t('Cari kegiatan', 'Search activities') %></span><input type="search" name="q" value="<%= flt.q %>" maxlength="80"></label>
+    <label class="fld"><span><%= t('Jenis', 'Type') %></span><select name="tipe" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% ['career_expo','job_fair','campus_hiring','walk_in','webinar','alumni_talk','workshop'].forEach(function (x) { %><option value="<%= x %>" <%= flt.tipe === x ? 'selected' : '' %>><%= lbl('evt', x) %></option><% }) %></select></label>
+    <button class="btn btn-green" type="submit"><%= t('Cari', 'Search') %></button></form>
+  <div class="grid grid-3"><% rows.forEach(function (e) { %>
+    <div class="card"><% if (e.image) { %><img class="thumb" src="<%= e.image %>" alt="" loading="lazy"><% } %><span class="meta"><%= fmtDate(e.start_at) %></span><h3><a href="/agenda-dan-event/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3><span class="badge"><%= lbl('evt', e.type) %></span>
+      <div class="foot actions-row"><% if (e.recording_url) { %><a class="btn btn-line btn-xs" href="<%= e.recording_url %>" target="_blank" rel="noopener"><%= t('Rekaman', 'Recording') %></a><% } %><% if (e.doc_url) { %><a class="btn btn-line btn-xs" href="<%= e.doc_url %>" target="_blank" rel="noopener"><%= t('Materi', 'Materials') %></a><% } %><% if (e.gallery_url) { %><a class="btn btn-line btn-xs" href="<%= e.gallery_url %>" target="_blank" rel="noopener"><%= t('Galeri', 'Gallery') %></a><% } %></div></div>
+  <% }) %></div>
+  <% if (!rows.length) { %><div class="alert info"><%= t('Tidak ada arsip yang cocok.', 'No matching archive.') %></div><% } %>
+</div></section>

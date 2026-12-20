@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head>
+<body><div class="print-page">
+  <p class="no-print"><button class="btn btn-orange btn-sm" id="print-btn" type="button">Cetak / simpan PDF</button></p>
+  <h1 style="margin-bottom:0">Ringkasan Penyaluran Lulusan <%= year %></h1>
+  <p style="margin-top:2px">Universitas Ibn Khaldun Bogor — Unit Career Center (UCC)</p>
+  <p class="small">Dicetak <%= fmtDate(today) %>. Angka bersifat indikatif: penyaluran terverifikasi ÷ jumlah lulusan; hasil resmi mengikuti metodologi PDDikti/LLDIKTI.</p>
+  <table class="tbl"><thead><tr><th>Prodi</th><th>Lulusan</th><th>Terverifikasi</th><th>IKU</th><th>Respons tracer</th></tr></thead><tbody>
+    <% rows.forEach(function (r) { %><tr><td><%= r.code %> · <%= r.level %> <%= r.name %></td><td><%= r.graduates || '—' %></td><td><%= r.verified %></td><td><%= r.pct === null ? '—' : r.pct + '%' %></td><td><%= r.tracerPct === null ? '—' : r.tracerPct + '%' %></td></tr><% }) %>
+    <tr><th>Total</th><th><%= tot.graduates %></th><th><%= tot.verified %></th><th><%= tot.pct === null ? '—' : tot.pct + '%' %></th><th><%= tot.tracerPct === null ? '—' : tot.tracerPct + '%' %></th></tr></tbody></table>
+  <p>Mitra DUDI terverifikasi: <strong><%= partners %></strong></p>
+</div><script src="/js/cv-print.js" defer></script></body></html>

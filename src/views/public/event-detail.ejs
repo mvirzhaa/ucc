@@ -1,0 +1,31 @@
+<% var past = new Date(e.end_at || e.start_at) < new Date(); var left = e.quota === null ? null : Math.max(0, e.quota - e.registered); %>
+<section class="section"><div class="container"><div class="two" style="grid-template-columns:2fr 1fr">
+  <div>
+    <% if (e.image) { %><img class="thumb" style="max-height:340px;width:100%;object-fit:cover" src="<%= e.image %>" alt=""><% } %>
+    <div class="chips"><span class="badge"><%= lbl('evt', e.type) %></span><span class="badge gray"><%= e.mode === 'online' ? t('Daring', 'Online') : (e.mode === 'hybrid' ? 'Hybrid' : t('Tatap muka', 'In person')) %></span><% if (past) { %><span class="badge gray"><%= t('Telah berlalu', 'Past event') %></span><% } %></div>
+    <p class="meta mt-1">📅 <%= fmtDateTime(e.start_at) %><%= e.end_at ? ' – ' + fmtTime(e.end_at) : '' %> · 📍 <%= e.location || '—' %><% if (e.company_name) { %> · <a href="/mitra-dudi/direktori-perusahaan/<%= e.company_slug %>"><%= e.company_name %></a><% } %></p>
+    <div class="prose"><%- f(e, 'description') || '' %></div>
+    <% if (e.recording_url || e.doc_url || e.gallery_url) { %><p class="actions-row"><% if (e.recording_url) { %><a class="btn btn-line btn-sm" href="<%= e.recording_url %>" target="_blank" rel="noopener"><%= t('Rekaman', 'Recording') %></a><% } %><% if (e.doc_url) { %><a class="btn btn-line btn-sm" href="<%= e.doc_url %>" target="_blank" rel="noopener"><%= t('Materi', 'Materials') %></a><% } %><% if (e.gallery_url) { %><a class="btn btn-line btn-sm" href="<%= e.gallery_url %>" target="_blank" rel="noopener"><%= t('Galeri', 'Gallery') %></a><% } %></p><% } %>
+  </div>
+  <aside>
+    <div class="panel">
+      <h2 style="font-size:1.05rem"><%= t('Pendaftaran', 'Registration') %></h2>
+      <% if (found) { %><div class="alert success"><%= t('Terdaftar!', 'Registered!') %> <%= t('Kode Anda', 'Your code') %>: <strong><%= found.reg_code %></strong><br><span class="small"><%= found.name %> — <%= found.status %></span></div><% } %>
+      <% if (e.quota !== null) { %><p class="small"><%= left > 0 ? t('Sisa kuota', 'Seats left') + ': ' + left + ' / ' + e.quota : t('Kuota penuh', 'Fully booked') %></p><% } %>
+      <% if (past) { %><p class="muted small"><%= t('Pendaftaran ditutup.', 'Registration closed.') %></p>
+      <% } else if (left === 0) { %><p class="muted small"><%= t('Mohon maaf, kuota sudah penuh.', 'Sorry, the event is fully booked.') %></p>
+      <% } else { %>
+        <%- include('../partials/errors') %>
+        <form class="form" method="post" action="/agenda-dan-event/event/<%= e.slug %>/daftar" data-once>
+          <%- include('../partials/csrf') %>
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <label class="fld"><span class="req"><%= t('Nama', 'Name') %></span><input type="text" name="name" required maxlength="120" value="<%= form.name || '' %>"></label>
+          <label class="fld"><span class="req">Email</span><input type="email" name="email" required value="<%= form.email || '' %>"></label>
+          <label class="fld"><span><%= t('Telepon', 'Phone') %></span><input type="tel" name="phone" maxlength="30" value="<%= form.phone || '' %>"></label>
+          <label class="fld"><span><%= t('Asal (prodi / instansi)', 'Affiliation') %></span><input type="text" name="affiliation" maxlength="160" value="<%= form.affiliation || '' %>"></label>
+          <button class="btn btn-orange" style="width:100%" type="submit"><%= t('Daftar', 'Register') %></button>
+        </form>
+      <% } %>
+    </div>
+  </aside>
+</div></div></section>

@@ -1,0 +1,6 @@
+<section class="section"><div class="container">
+  <% if (page && f(page, 'body')) { %><div class="prose mb-2"><%- f(page, 'body') %></div><% } %>
+  <div class="alert info"><%= t('Setiap posisi memuat deskripsi, kualifikasi, tenggat, dan status verifikasi DUDI. Pilih salah satu posisi di bawah atau gunakan katalog.', 'Each position lists the description, qualifications, deadline and DUDI verification status. Pick a position below or use the catalogue.') %></div>
+  <div class="grid grid-3"><% rows.forEach(function (v) { %><%- include('../partials/vac-card', { v: v }) %><% }) %></div>
+  <p class="mt-2"><a class="btn btn-green" href="/lowongan-dan-magang/katalog-lowongan"><%= t('Buka Katalog Lengkap', 'Open Full Catalogue') %></a></p>
+</div></section>

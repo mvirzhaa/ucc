@@ -1,0 +1,20 @@
+<h1><%= t('Pemetaan Kebutuhan Kurikulum DUDI', 'Industry–Curriculum Needs Mapping') %></h1>
+<p class="sub"><%= t('Keterampilan yang paling sering diminta pada lowongan terverifikasi 12 bulan terakhir, dan catatan cakupannya di kurikulum.', 'Skills most requested in verified vacancies over the last 12 months, with curriculum coverage notes.') %></p>
+<div class="panel"><h2><%= t('Keterampilan Paling Diminta', 'Most Requested Skills') %></h2>
+  <% if (!demand.length) { %><p class="muted"><%= t('Belum ada data lowongan.', 'No vacancy data yet.') %></p><% } %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Keterampilan', 'Skill') %></th><th><%= t('Lowongan', 'Vacancies') %></th><th><%= t('Perusahaan', 'Companies') %></th><th><%= t('Cakupan kurikulum', 'Curriculum coverage') %></th></tr></thead><tbody>
+    <% demand.forEach(function (d) { %><tr><td><strong><%= d.skill %></strong></td><td><%= d.n %></td><td><%= d.companies %></td><td><% if (d.note) { %><span class="badge <%= d.note.coverage === 'sudah_ada' ? '' : 'orange' %>"><%= lbl('coverage', d.note.coverage) %></span> <span class="small muted"><%= d.note.note || '' %></span><% } else { %><span class="muted small">—</span><% } %></td></tr><% }) %></tbody></table></div></div>
+<% if (canWrite) { %>
+<div class="panel"><h2><%= t('Tambah Catatan Cakupan', 'Add Coverage Note') %></h2>
+  <form class="form" method="post" data-once><%- include('../partials/csrf') %>
+    <% if (!fixed) { %><label class="fld"><span class="req"><%= t('Fakultas', 'Faculty') %></span><select name="faculty_id" required><% faculties.forEach(function (x) { %><option value="<%= x.id %>" <%= fid === x.id ? 'selected' : '' %>><%= x.name_id %></option><% }) %></select></label><% } %>
+    <div class="row"><label class="fld"><span class="req"><%= t('Keterampilan', 'Skill') %></span><input type="text" name="skill" required maxlength="80" list="demand-list"><datalist id="demand-list"><% demand.forEach(function (d) { %><option value="<%= d.skill %>"></option><% }) %></datalist></label>
+    <label class="fld"><span><%= t('Program studi', 'Programme') %></span><select name="prodi_id"><option value=""><%= t('Seluruh fakultas', 'Whole faculty') %></option><% prodi.forEach(function (p) { %><option value="<%= p.id %>"><%= p.level %> <%= p.name %></option><% }) %></select></label></div>
+    <label class="fld"><span class="req"><%= t('Status cakupan', 'Coverage') %></span><select name="coverage" required><% ['sudah_ada','perlu_penguatan','belum_ada'].forEach(function (c) { %><option value="<%= c %>"><%= lbl('coverage', c) %></option><% }) %></select></label>
+    <label class="fld"><span><%= t('Catatan', 'Note') %></span><textarea name="note" rows="2" maxlength="800"></textarea></label>
+    <button class="btn btn-orange btn-sm" type="submit"><%= t('Simpan Catatan', 'Save Note') %></button></form></div>
+<% } else { %><div class="alert info small"><%= t('Tampilan baca-saja.', 'Read-only view.') %></div><% } %>
+<div class="panel"><h2><%= t('Catatan Tersimpan', 'Saved Notes') %></h2>
+  <% if (!notes.length) { %><p class="muted">—</p><% } %>
+  <% notes.forEach(function (n) { %><div class="card plain" style="margin-bottom:8px"><strong><%= n.skill %></strong> <span class="badge <%= n.coverage === 'sudah_ada' ? '' : 'orange' %>"><%= lbl('coverage', n.coverage) %></span> <span class="small muted"><%= n.faculty_code %> <%= n.prodi_name ? '· ' + n.prodi_name : '' %></span><% if (n.note) { %><div class="small"><%= n.note %></div><% } %>
+    <% if (canWrite) { %><form method="post" action="/dashboard/fakultas-dan-prodi/pemetaan-kebutuhan-kurikulum-dudi/<%= n.id %>/hapus" data-confirm="<%= t('Hapus catatan ini?', 'Delete this note?') %>" style="display:inline"><%- include('../partials/csrf') %><button class="btn btn-line btn-xs" type="submit"><%= t('Hapus', 'Delete') %></button></form><% } %></div><% }) %></div>

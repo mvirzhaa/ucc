@@ -1,0 +1,19 @@
+<section class="section"><div class="container">
+  <form class="filters" method="get" role="search">
+    <label class="fld" style="flex:2"><span><%= t('Cari perusahaan', 'Search companies') %></span><input type="search" name="q" value="<%= flt.q %>" maxlength="80"></label>
+    <label class="fld"><span><%= t('Sektor', 'Sector') %></span><select name="sektor" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% sectors.forEach(function (s) { %><option <%= flt.sektor === s.sector ? 'selected' : '' %>><%= s.sector %></option><% }) %></select></label>
+    <label class="fld"><span><%= t('Skala', 'Size') %></span><select name="skala" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% ['mikro','kecil','menengah','besar'].forEach(function (x) { %><option value="<%= x %>" <%= flt.skala === x ? 'selected' : '' %>><%= lbl('size', x) %></option><% }) %></select></label>
+    <button class="btn btn-green" type="submit"><%= t('Terapkan', 'Apply') %></button>
+  </form>
+  <p class="muted small"><%= total %> <%= t('perusahaan terverifikasi', 'verified companies') %></p>
+  <div class="grid grid-3">
+    <% rows.forEach(function (c) { %>
+      <a class="card" href="/mitra-dudi/direktori-perusahaan/<%= c.slug %>">
+        <div class="vac-head"><% if (c.logo) { %><img class="vac-logo" src="<%= c.logo %>" alt="" loading="lazy"><% } else { %><div class="avatar vac-logo" aria-hidden="true"><%= c.name.charAt(0) %></div><% } %><div><h3><%= c.name %></h3><div class="meta"><%= [c.sector, c.city].filter(Boolean).join(' · ') %></div></div></div>
+        <div class="chips"><% if (c.size) { %><span class="badge gray"><%= lbl('size', c.size) %></span><% } %><span class="badge"><%= c.open_vacancies %> <%= t('lowongan aktif', 'open roles') %></span><% if (c.total_hired) { %><span class="badge orange"><%= c.total_hired %> <%= t('lulusan direkrut', 'grads hired') %></span><% } %></div>
+      </a>
+    <% }) %>
+  </div>
+  <% if (!rows.length) { %><div class="alert info"><%= t('Belum ada perusahaan yang cocok.', 'No matching companies.') %></div><% } %>
+  <%- include('../partials/pager', { pg: pg, query: query }) %>
+</div></section>

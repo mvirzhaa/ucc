@@ -1,0 +1,40 @@
+<section class="section"><div class="container">
+  <% if (page && f(page, 'body')) { %>
+    <div class="prose"><%- f(page, 'body') %></div>
+  <% } else if (!page) { %>
+    <div class="alert info"><%= t('Konten halaman ini akan segera tersedia.', 'Content for this page is coming soon.') %></div>
+  <% } %>
+
+  <% if (extras.staff) { var groups = { pimpinan: t('Pimpinan', 'Leadership'), staf: t('Staf', 'Staff'), konselor: t('Konselor Karier', 'Career Counsellors') }; %>
+    <% Object.keys(groups).forEach(function (k) { var list = extras.staff.filter(function (s) { return s.kind === k; }); if (!list.length) return; %>
+      <h2 class="sec-title mt-3 mb-2"><%= groups[k] %></h2>
+      <div class="grid grid-4">
+        <% list.forEach(function (s) { %>
+          <div class="card person plain">
+            <% if (s.photo) { %><img class="avatar" src="<%= s.photo %>" alt="<%= s.name %>"><% } else { %><div class="avatar" aria-hidden="true"><%= s.name.replace(/^(Dr\.|Prof\.|Drs\.|Ir\.|H\.|Hj\.)\s*/i, '').charAt(0) %></div><% } %>
+            <h3><%= s.name %></h3><span class="meta"><%= f(s, 'position') %></span>
+            <% if (s.specialization) { %><span class="badge"><%= s.specialization %></span><% } %>
+            <% if (f(s, 'bio')) { %><p class="small muted"><%= f(s, 'bio') %></p><% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% }) %>
+    <% if (!extras.staff.length) { %><p class="muted"><%= t('Data tim belum diisi.', 'Team data has not been filled in yet.') %></p><% } %>
+  <% } %>
+
+  <% if (extras.resources && extras.resources.length) { %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Template Pendukung', 'Supporting Templates') %></h2>
+    <div class="grid grid-3">
+      <% extras.resources.forEach(function (r) { var link = r.file || r.url; %>
+        <div class="card"><span class="badge"><%= r.category || r.kind %></span><h3><%= f(r, 'title') %></h3><p class="meta"><%= f(r, 'description') %></p>
+          <% if (link) { %><span class="foot"><a href="<%= link %>" target="_blank" rel="noopener"><%= t('Unduh / buka', 'Download / open') %> →</a></span><% } %></div>
+      <% }) %>
+    </div>
+    <p class="mt-2"><a class="btn btn-line btn-sm" href="/pengembangan-karier/bank-template-dan-panduan"><%= t('Bank template lengkap', 'Full template bank') %> →</a></p>
+  <% } %>
+
+  <% if (slug === 'lowongan-dan-magang/panduan-melamar-dan-etika-rekrutmen') { %>
+    <div class="cta mt-3"><div><h3><%= t('Menemukan lowongan mencurigakan?', 'Found a suspicious vacancy?') %></h3><p><%= t('Laporkan lowongan fiktif, pungutan biaya, atau pelanggaran lain. Tim UCC akan menindaklanjuti.', 'Report fake vacancies, fees or other violations. The UCC team will follow up.') %></p></div>
+      <div class="actions"><a class="btn btn-orange" href="/lowongan-dan-magang/pengaduan-lowongan-fiktif-atau-pelanggaran"><%= t('Laporkan', 'Report') %></a></div></div>
+  <% } %>
+</div></section>

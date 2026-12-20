@@ -1,0 +1,28 @@
+<h1><%= t('Halo', 'Hello') %>, <%= user.name.split(' ')[0] %></h1>
+<p class="sub"><%= user.is_alumni ? t('Akun alumni', 'Alumni account') : t('Akun mahasiswa', 'Student account') %></p>
+<% if (completeness < 60) { %><div class="alert warn"><%= t('CV digital Anda baru', 'Your digital CV is only') %> <%= completeness %>% <%= t('lengkap. Lengkapi agar dapat melamar dan mendapat rekomendasi.', 'complete. Finish it to apply and get recommendations.') %> <a href="/dashboard/mahasiswa-alumni/profil-dan-cv-digital"><%= t('Lengkapi sekarang', 'Complete now') %> →</a></div><% } %>
+<div class="kpis">
+  <div class="kpi"><b><%= completeness %>%</b><span><%= t('Kelengkapan CV', 'CV completeness') %></span></div>
+  <div class="kpi"><b><%= apps.total %></b><span><%= t('Lamaran', 'Applications') %></span></div>
+  <div class="kpi"><b><%= apps.advance %></b><span><%= t('Shortlist / wawancara', 'Shortlist / interview') %></span></div>
+  <div class="kpi"><b><%= apps.accepted %></b><span><%= t('Diterima', 'Accepted') %></span></div>
+  <div class="kpi"><b><%= mods.done %>/<%= mods.total %></b><span><%= t('Modul selesai', 'Modules done') %></span></div>
+</div>
+<div class="two">
+  <div class="panel"><h2><%= t('Agenda Terdekat', 'Next Up') %></h2>
+    <% if (!interviews.length && !nextSlots.length) { %><p class="muted"><%= t('Belum ada jadwal.', 'Nothing scheduled.') %> <a href="/pengembangan-karier/klinik-cv-dan-portofolio"><%= t('Pesan klinik CV', 'Book a CV clinic') %></a></p><% } %>
+    <% interviews.forEach(function (i) { %><p class="small"><span class="badge orange"><%= t('Wawancara', 'Interview') %></span> <strong><%= i.title %></strong> — <%= i.company_name %><br><%= fmtDateTime(i.interview_at) %> · <%= i.interview_location || i.interview_mode || '' %></p><% }) %>
+    <% nextSlots.forEach(function (s) { %><p class="small"><span class="badge"><%= lbl('slot', s.kind) %></span> <%= fmtDateTime(s.starts_at) %> · <%= s.location || s.mode %></p><% }) %>
+  </div>
+  <div class="panel"><h2><%= t('Layanan Cepat', 'Quick Actions') %></h2>
+    <p><a class="btn btn-line btn-sm" href="/lowongan-dan-magang/katalog-lowongan"><%= t('Cari lowongan', 'Find jobs') %></a> <a class="btn btn-line btn-sm" href="/pengembangan-karier/tes-minat-dan-kesiapan-kerja"><%= t('Tes minat', 'Interest test') %></a> <a class="btn btn-line btn-sm" href="/pengembangan-karier/modul-keterampilan-industri"><%= t('Modul', 'Modules') %></a>
+    <% if (user.is_alumni && !tracer) { %> <a class="btn btn-orange btn-sm" href="/alumni-dan-tracer-study/portal-tracer-study"><%= t('Isi tracer study', 'Fill tracer study') %></a><% } %></p>
+    <% if (user.is_alumni && tracer) { %><p class="small muted">✔ <%= t('Tracer study tahun ini sudah diisi.', 'Tracer study for this year is complete.') %></p><% } %>
+  </div>
+</div>
+<div class="panel"><h2><%= t('Rekomendasi untuk Anda', 'Recommended for You') %></h2>
+  <% if (!recs.hasProfile) { %><p class="muted"><%= t('Isi keahlian pada CV digital agar rekomendasi lebih akurat.', 'Add skills to your digital CV for better recommendations.') %></p><% } %>
+  <% if (!recs.items.length) { %><p class="muted"><%= t('Belum ada rekomendasi yang cocok.', 'No matching recommendations yet.') %></p><% } %>
+  <div class="grid grid-3"><% recs.items.forEach(function (v) { %><%- include('../partials/vac-card', { v: v }) %><% }) %></div>
+  <p class="mt-1"><a href="/dashboard/mahasiswa-alumni/rekomendasi-lowongan-berbasis-profil"><%= t('Lihat semua rekomendasi', 'See all recommendations') %> →</a></p>
+</div>

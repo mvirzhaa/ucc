@@ -1,0 +1,24 @@
+<h1><%= t('Pelamar & ATS Ringkas', 'Applicants & Light ATS') %></h1>
+<p class="sub"><%= t('Kontak kandidat (email/telepon) tampil mulai status Shortlist. Setiap perubahan status terlihat oleh pelamar.', 'Candidate contact details appear from Shortlist onward. Status changes are visible to applicants.') %></p>
+<div class="pipeline"><% STATUSES.forEach(function (s) { %><a class="<%= flt.st === s ? 'on' : '' %>" href="?status=<%= s %><%= flt.vac ? '&lowongan=' + flt.vac : '' %>"><b><%= counts[s] || 0 %></b><%= lbl('app', s) %></a><% }) %></div>
+<form class="filters" method="get"><label class="fld"><span><%= t('Lowongan', 'Vacancy') %></span><select name="lowongan" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% vacancies.forEach(function (v) { %><option value="<%= v.id %>" <%= flt.vac === v.id ? 'selected' : '' %>><%= v.title %></option><% }) %></select></label>
+  <label class="fld"><span>Status</span><select name="status" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= flt.st === s ? 'selected' : '' %>><%= lbl('app', s) %></option><% }) %></select></label>
+  <a class="btn btn-line btn-sm" href="/dashboard/mitra-dudi/manajemen-pelamar-dan-ats-ringkas/ekspor.csv">⬇ CSV</a></form>
+<% if (!rows.length) { %><div class="alert info"><%= t('Tidak ada pelamar.', 'No applicants.') %></div><% } %>
+<% rows.forEach(function (a) { var showC = ['shortlist','wawancara','diterima'].indexOf(a.status) > -1; %>
+  <div class="panel"><div class="vac-head"><div class="avatar vac-logo"><%= a.name.charAt(0) %></div><div><h3><%= a.name %> <span class="badge <%= a.status === 'diterima' ? '' : 'orange' %>"><%= lbl('app', a.status) %></span></h3><div class="meta"><%= a.title %> · <%= a.prodi_name || '—' %><%= a.grad_year ? ' · ' + a.grad_year : '' %> · <%= fmtDate(a.created_at) %></div></div></div>
+    <p class="small mb-0"><strong><%= a.headline || '' %></strong></p>
+    <p class="small pre mb-0"><%= a.cover_note || '' %></p>
+    <p class="small"><strong><%= t('Keahlian', 'Skills') %>:</strong> <%= a.skills || '—' %><% if (a.portfolio_url) { %> · <a href="<%= a.portfolio_url %>" target="_blank" rel="noopener nofollow"><%= t('Portofolio', 'Portfolio') %> ↗</a><% } %></p>
+    <p class="small"><%= showC ? (a.email + ' · ' + (a.phone || '—')) : t('Kontak tersembunyi hingga Shortlist.', 'Contact hidden until Shortlist.') %></p>
+    <details><summary class="btn btn-line btn-xs"><%= t('Ubah status / catatan', 'Update status / notes') %></summary>
+      <form method="post" action="/dashboard/mitra-dudi/manajemen-pelamar-dan-ats-ringkas/<%= a.id %>" class="form mt-1"><%- include('../partials/csrf') %><input type="hidden" name="back" value="<%= 'status=' + flt.st + '&lowongan=' + (flt.vac || '') %>">
+        <div class="row"><label class="fld"><span>Status</span><select name="status"><% STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= a.status === s ? 'selected' : '' %>><%= lbl('app', s) %></option><% }) %></select></label>
+          <label class="fld"><span><%= t('Jadwal wawancara', 'Interview time') %></span><input type="datetime-local" name="interview_at" value="<%= a.interview_at ? dtLocal(a.interview_at) : '' %>"></label></div>
+        <div class="row"><label class="fld"><span><%= t('Mode', 'Mode') %></span><select name="interview_mode"><option value="online" <%= a.interview_mode === 'online' ? 'selected' : '' %>>Online</option><option value="offline" <%= a.interview_mode === 'offline' ? 'selected' : '' %>>Offline</option></select></label>
+          <label class="fld"><span><%= t('Lokasi / tautan', 'Location / link') %></span><input type="text" name="interview_location" maxlength="200" value="<%= a.interview_location || '' %>"></label></div>
+        <label class="fld"><span><%= t('Catatan internal (tidak terlihat pelamar)', 'Internal note (hidden from applicant)') %></span><textarea name="company_note" rows="2" maxlength="1500"><%= a.company_note || '' %></textarea></label>
+        <label class="fld"><span><%= t('Umpan balik untuk pelamar', 'Feedback to applicant') %></span><textarea name="feedback" rows="2" maxlength="1500"><%= a.feedback || '' %></textarea></label>
+        <button class="btn btn-orange btn-sm" type="submit"><%= t('Simpan', 'Save') %></button></form></details>
+  </div>
+<% }) %>

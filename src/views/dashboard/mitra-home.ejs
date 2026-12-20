@@ -1,0 +1,26 @@
+<% if (!company) { %>
+<h1>Dashboard Mitra DUDI</h1><div class="alert warn">Akun Anda belum dikaitkan dengan perusahaan. Hubungi UCC.</div>
+<% } else { %>
+<h1><%= company.name %></h1>
+<p class="sub"><%= t('Status verifikasi', 'Verification status') %>: <span class="badge <%= company.status === 'verified' ? '' : 'orange' %>"><%= lbl('cstat', company.status) %></span> <% if (company.trusted) { %><span class="badge">★ <%= t('Mitra tepercaya', 'Trusted partner') %></span><% } %></p>
+<% if (company.status === 'pending') { %><div class="alert info"><%= t('Perusahaan Anda sedang diverifikasi UCC. Anda dapat menyiapkan lowongan sebagai draf; lowongan tayang setelah verifikasi.', 'Your company is under UCC review. You can prepare vacancies as drafts; they go live after verification.') %></div><% } %>
+<% if (company.status === 'rejected' || company.status === 'suspended') { %><div class="alert error"><strong><%= lbl('cstat', company.status) %>.</strong> <%= company.verification_note || '' %></div><% } %>
+<div class="kpis">
+  <div class="kpi"><b><%= kpi.live %></b><span><%= t('Lowongan tayang', 'Live vacancies') %></span></div>
+  <div class="kpi"><b><%= kpi.pending %></b><span><%= t('Menunggu persetujuan', 'Pending approval') %></span></div>
+  <div class="kpi"><b><%= kpi.applicants %></b><span><%= t('Total pelamar', 'Total applicants') %></span></div>
+  <div class="kpi"><b><%= kpi.fresh %></b><span><%= t('Belum ditinjau', 'Unreviewed') %></span></div>
+  <div class="kpi"><b><%= kpi.hired %></b><span><%= t('Diterima', 'Hired') %></span></div>
+</div>
+<div class="two">
+  <div class="panel"><h2><%= t('Pelamar Terbaru', 'Latest Applicants') %></h2>
+    <% if (!recent.length) { %><p class="muted"><%= t('Belum ada pelamar.', 'No applicants yet.') %></p><% } %>
+    <% recent.forEach(function (a) { %><p class="small"><strong><%= a.name %></strong> — <%= a.title %> <span class="badge gray"><%= lbl('app', a.status) %></span><br><span class="muted"><%= fmtDateTime(a.created_at) %></span></p><% }) %>
+    <a class="btn btn-line btn-sm" href="/dashboard/mitra-dudi/manajemen-pelamar-dan-ats-ringkas"><%= t('Kelola pelamar', 'Manage applicants') %></a></div>
+  <div class="panel"><h2><%= t('Aksi Cepat', 'Quick Actions') %></h2>
+    <p><a class="btn btn-orange btn-sm" href="/dashboard/mitra-dudi/pasang-lowongan-dan-magang/baru"><%= t('+ Pasang lowongan', '+ Post vacancy') %></a> <a class="btn btn-line btn-sm" href="/dashboard/mitra-dudi/penjadwalan-campus-hiring"><%= t('Ajukan campus hiring', 'Request campus hiring') %></a> <a class="btn btn-line btn-sm" href="/dashboard/mitra-dudi/unduh-bukti-kerja-sama"><%= t('Bukti kerja sama', 'Cooperation records') %></a></p>
+    <h3 class="mt-2" style="font-size:.95rem"><%= t('Pengajuan Campus Hiring', 'Campus Hiring Requests') %></h3>
+    <% if (!hiring.length) { %><p class="muted small"><%= t('Belum ada pengajuan.', 'None yet.') %></p><% } %>
+    <% hiring.forEach(function (r) { %><p class="small"><%= r.preferred_date ? fmtDate(r.preferred_date) : '' %> · <%= r.kind.replace('_', ' ') %> <span class="badge gray"><%= r.status %></span></p><% }) %></div>
+</div>
+<% } %>

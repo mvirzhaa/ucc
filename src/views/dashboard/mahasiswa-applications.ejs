@@ -1,0 +1,18 @@
+<h1><%= t('Lamaran & Riwayat Magang', 'Applications & Internship History') %></h1>
+<div class="panel"><h2><%= t('Lamaran Saya', 'My Applications') %></h2>
+  <% if (!apps.length) { %><p class="muted"><%= t('Belum ada lamaran.', 'No applications yet.') %> <a href="/lowongan-dan-magang/katalog-lowongan"><%= t('Cari lowongan', 'Find jobs') %></a></p><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Posisi', 'Position') %></th><th><%= t('Perusahaan', 'Company') %></th><th><%= t('Tanggal', 'Date') %></th><th>Status</th><th><%= t('Umpan balik', 'Feedback') %></th><th></th></tr></thead><tbody>
+    <% apps.forEach(function (a) { %><tr><td><a href="/lowongan-dan-magang/detail-posisi/<%= a.vacancy_id %>"><%= a.title %></a><div class="small muted"><%= lbl('cat', a.category) %></div></td><td><%= a.company_name %></td><td class="nowrap"><%= fmtDate(a.created_at) %></td>
+      <td><span class="badge <%= a.status === 'diterima' ? '' : (a.status === 'ditolak' || a.status === 'ditarik' ? 'gray' : 'orange') %>"><%= lbl('app', a.status) %></span><% if (a.interview_at) { %><div class="small"><%= fmtDateTime(a.interview_at) %></div><% } %></td>
+      <td class="small pre"><%= a.feedback || '—' %></td>
+      <td><% if (['dikirim','ditinjau','shortlist'].indexOf(a.status) > -1) { %><form method="post" action="/dashboard/mahasiswa-alumni/lamaran/<%= a.id %>/tarik" data-confirm="<%= t('Tarik lamaran ini?', 'Withdraw this application?') %>"><%- include('../partials/csrf') %><button class="btn btn-line btn-xs" type="submit"><%= t('Tarik', 'Withdraw') %></button></form><% } %></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</div>
+<div class="panel"><h2><%= t('Riwayat Magang', 'Internship History') %></h2>
+  <% if (!internships.length) { %><p class="muted"><%= t('Belum ada data magang. Data magang dicatat oleh UCC/prodi setelah penempatan.', 'No internship records yet. Records are entered by UCC/your programme after placement.') %></p><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Instansi', 'Organisation') %></th><th><%= t('Skema', 'Scheme') %></th><th><%= t('Periode', 'Period') %></th><th>Status</th><th><%= t('Pembimbing', 'Supervisors') %></th></tr></thead><tbody>
+    <% internships.forEach(function (i) { %><tr><td><%= i.org || '—' %></td><td><%= lbl('scheme', i.scheme) %></td><td class="small"><%= i.start_date ? fmtDate(i.start_date) : '—' %> – <%= i.end_date ? fmtDate(i.end_date) : '—' %></td><td><span class="badge"><%= lbl('istat', i.status) %></span></td><td class="small"><%= [i.campus_supervisor, i.company_supervisor].filter(Boolean).join(' / ') || '—' %></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</div>
+<% if (mentoring.length) { %><div class="panel"><h2><%= t('Permintaan Mentoring Saya', 'My Mentoring Requests') %></h2>
+  <% mentoring.forEach(function (m) { %><p class="small"><strong><%= m.mentor_name %></strong> <span class="muted"><%= [m.job_title, m.employer].filter(Boolean).join(' @ ') %></span> — <%= m.topic %> <span class="badge <%= m.status === 'diterima' ? '' : 'gray' %>"><%= m.status %></span></p><% }) %></div><% } %>

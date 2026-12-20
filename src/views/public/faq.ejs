@@ -1,0 +1,7 @@
+<section class="section"><div class="container" style="max-width:860px">
+  <% var cats = {}; rows.forEach(function (r) { var c = r.category || t('Umum', 'General'); (cats[c] = cats[c] || []).push(r); }); %>
+  <% Object.keys(cats).forEach(function (c) { %><h2 class="sec-title mt-2 mb-1"><%= c %></h2>
+    <% cats[c].forEach(function (r) { %><details class="acc"><summary><%= f(r, 'q') %></summary><div class="acc-body pre"><%= f(r, "a") %></div></details><% }) %><% }) %>
+  <% if (!rows.length) { %><p class="muted"><%= t('FAQ belum diisi.', 'No FAQ yet.') %></p><% } %>
+  <div class="cta mt-3"><div><h3><%= t('Belum menemukan jawabannya?', 'Can\u2019t find your answer?') %></h3></div><div class="actions"><a class="btn btn-orange" href="/bantuan-dan-faq/tiket-konsultasi-dan-kontak"><%= t('Buat Tiket Konsultasi', 'Open a Ticket') %></a></div></div>
+</div></section>

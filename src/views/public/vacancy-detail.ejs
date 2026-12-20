@@ -1,0 +1,42 @@
+<section class="section"><div class="container"><div class="two" style="grid-template-columns:2fr 1fr">
+  <div>
+    <div class="chips"><span class="badge"><%= lbl('emp', v.employment_type) %></span><span class="badge gray"><%= lbl('mode', v.work_mode) %></span><span class="badge orange"><%= lbl('cat', v.category) %></span><% if (v.city) { %><span class="badge gray">📍 <%= v.city %></span><% } %>
+      <span class="badge" title="<%= t('Perusahaan ini telah diverifikasi UCC', 'This company has been verified by UCC') %>">✔ <%= t('DUDI terverifikasi', 'Verified partner') %></span></div>
+    <% if (expired) { %><div class="alert warn mt-1"><%= t('Lowongan ini sudah ditutup atau melewati tenggat.', 'This opening is closed or past its deadline.') %></div><% } %>
+    <h2 class="sec-title mt-2"><%= t('Deskripsi', 'Description') %></h2>
+    <div class="prose"><% if (f(v, 'description')) { %><%- f(v, 'description') %><% } else { %><p class="muted">—</p><% } %></div>
+    <% if (f(v, 'requirements')) { %><h2 class="sec-title mt-2"><%= t('Kualifikasi', 'Qualifications') %></h2><p class="pre"><%= f(v, 'requirements') %></p><% } %>
+    <% if (v.skills) { %><h2 class="sec-title mt-2"><%= t('Keahlian', 'Skills') %></h2><div class="chips"><% v.skills.split(',').forEach(function (s) { if (s.trim()) { %><span class="chip"><%= s.trim() %></span><% } }) %></div><% } %>
+    <% if (v.benefits) { %><h2 class="sec-title mt-2">Benefit</h2><p class="pre"><%= v.benefits %></p><% } %>
+    <p class="small muted mt-3"><%= t('Waspada penipuan: perusahaan terverifikasi tidak boleh meminta biaya pendaftaran. ', 'Beware of scams: verified companies must never ask for application fees. ') %><a href="/lowongan-dan-magang/pengaduan-lowongan-fiktif-atau-pelanggaran?lowongan=<%= v.id %>"><%= t('Laporkan lowongan ini', 'Report this opening') %></a></p>
+  </div>
+  <aside>
+    <div class="panel">
+      <h2 style="font-size:1.05rem"><a href="/mitra-dudi/direktori-perusahaan/<%= v.company_slug %>"><%= v.company_name %></a></h2>
+      <p class="small muted"><%= v.company_sector || '' %></p>
+      <dl class="small">
+        <dt><%= t('Tenggat', 'Deadline') %></dt><dd><%= v.deadline ? fmtDate(v.deadline) : t('Sampai terisi', 'Until filled') %></dd>
+        <dt><%= t('Jumlah posisi', 'Openings') %></dt><dd><%= v.slots %></dd>
+        <% if (v.faculty_name) { %><dt><%= t('Fakultas sasaran', 'Target faculty') %></dt><dd><%= f(v, 'faculty_name') %></dd><% } %>
+        <% if (v.target_prodi) { %><dt><%= t('Prodi sasaran', 'Target programmes') %></dt><dd><%= v.target_prodi %></dd><% } %>
+        <% if (v.show_salary && v.salary_min) { %><dt><%= t('Kisaran', 'Range') %></dt><dd><%= rupiah(v.salary_min) %><%= v.salary_max ? ' – ' + rupiah(v.salary_max) : '' %></dd><% } %>
+        <dt><%= t('Verifikasi DUDI', 'DUDI verification') %></dt><dd><%= v.company_verified_at ? fmtDate(v.company_verified_at) : '✔' %></dd>
+      </dl>
+      <% if (!expired) { %>
+        <% if (applied) { %><div class="alert info"><%= t('Anda sudah melamar. Status', 'You have applied. Status') %>: <strong><%= lbl('app', applied.status) %></strong></div>
+        <% } else if (v.apply_url) { %><a class="btn btn-orange" style="width:100%" href="<%= v.apply_url %>" target="_blank" rel="noopener nofollow"><%= t('Lamar di situs perusahaan', 'Apply on company site') %> ↗</a>
+        <% } else if (!user) { %><a class="btn btn-orange" style="width:100%" href="/masuk?next=<%= encodeURIComponent(currentUrl) %>"><%= t('Masuk untuk Melamar', 'Sign in to Apply') %></a>
+        <% } else if (user.role !== 'mahasiswa') { %><p class="small muted"><%= t('Hanya akun mahasiswa/alumni yang dapat melamar.', 'Only student/alumni accounts can apply.') %></p>
+        <% } else { %>
+          <form method="post" action="/lowongan-dan-magang/detail-posisi/<%= v.id %>/lamar" data-once><%- include('../partials/csrf') %>
+            <label class="fld"><span><%= t('Catatan singkat (opsional)', 'Short note (optional)') %></span><textarea name="cover_note" rows="3" maxlength="2000"></textarea></label>
+            <button class="btn btn-orange" style="width:100%" type="submit"><%= t('Kirim Lamaran', 'Submit Application') %></button>
+            <p class="small muted mt-1"><%= t('CV digital dari profil Anda akan dikirim ke perusahaan.', 'Your digital CV will be shared with the company.') %></p>
+          </form>
+        <% } %>
+      <% } %>
+    </div>
+  </aside>
+</div>
+<% if (similar.length) { %><h2 class="sec-title mt-3 mb-2"><%= t('Lowongan Serupa', 'Similar Openings') %></h2><div class="grid grid-3"><% similar.forEach(function (s) { %><%- include('../partials/vac-card', { v: s }) %><% }) %></div><% } %>
+</div></section>

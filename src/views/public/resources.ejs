@@ -1,0 +1,10 @@
+<section class="section"><div class="container">
+  <% var kinds = { template: t('Template', 'Templates'), panduan: t('Panduan', 'Guides') }; %>
+  <% Object.keys(kinds).forEach(function (k) { var list = rows.filter(function (r) { return r.kind === k; }); if (!list.length) return; %>
+    <h2 class="sec-title mt-2 mb-2"><%= kinds[k] %></h2>
+    <div class="grid grid-3"><% list.forEach(function (r) { var link = r.file || r.url; %>
+      <div class="card"><span class="badge"><%= r.category || '' %></span><h3><%= f(r, 'title') %></h3><p class="meta"><%= f(r, 'description') %></p><% if (link) { %><span class="foot"><a href="<%= link %>" target="_blank" rel="noopener"><%= t('Unduh / buka', 'Download / open') %> →</a></span><% } %></div>
+    <% }) %></div>
+  <% }) %>
+  <% if (!rows.length) { %><p class="muted"><%= t('Belum ada berkas.', 'No files yet.') %></p><% } %>
+</div></section>

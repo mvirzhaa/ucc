@@ -1,0 +1,14 @@
+<section class="section"><div class="container">
+  <form class="filters" method="get" role="search">
+    <label class="fld" style="flex:2;min-width:200px"><span><%= t('Kata kunci', 'Keyword') %></span><input type="search" name="q" value="<%= flt.q %>" maxlength="80" placeholder="<%= t('posisi, perusahaan, keahlian', 'role, company, skill') %>"></label>
+    <label class="fld"><span><%= t('Tipe', 'Type') %></span><select name="tipe" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% ['fulltime','parttime','contract','internship'].forEach(function (x) { %><option value="<%= x %>" <%= flt.tipe === x ? 'selected' : '' %>><%= lbl('emp', x) %></option><% }) %><option value="remote" <%= flt.tipe === 'remote' ? 'selected' : '' %>>Remote</option></select></label>
+    <label class="fld"><span><%= t('Kota / lokasi', 'City / location') %></span><select name="kota" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% cities.forEach(function (c) { %><option <%= flt.kota === c.city ? 'selected' : '' %>><%= c.city %></option><% }) %></select></label>
+    <label class="fld"><span><%= t('Fakultas', 'Faculty') %></span><select name="fakultas" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% faculties.forEach(function (x) { %><option value="<%= x.id %>" <%= Number(flt.fakultas) === x.id ? 'selected' : '' %>><%= f(x, 'name') %></option><% }) %></select></label>
+    <label class="fld"><span><%= t('Kategori', 'Category') %></span><select name="kategori" data-autosubmit><option value=""><%= t('Semua', 'All') %></option><% ['lowongan','magang_semester','magang_riset','proyek_industri'].forEach(function (x) { %><option value="<%= x %>" <%= flt.kategori === x ? 'selected' : '' %>><%= lbl('cat', x) %></option><% }) %></select></label>
+    <button class="btn btn-green" type="submit"><%= t('Terapkan', 'Apply') %></button>
+  </form>
+  <p class="muted small"><%= total %> <%= t('lowongan ditemukan. Hanya perusahaan terverifikasi UCC yang ditampilkan.', 'openings found. Only UCC-verified companies are shown.') %></p>
+  <% if (!rows.length) { %><div class="alert info"><%= t('Tidak ada lowongan yang cocok dengan filter.', 'No openings match the filters.') %></div><% } %>
+  <div class="grid grid-3"><% rows.forEach(function (v) { %><%- include('../partials/vac-card', { v: v }) %><% }) %></div>
+  <%- include('../partials/pager', { pg: pg, query: query }) %>
+</div></section>

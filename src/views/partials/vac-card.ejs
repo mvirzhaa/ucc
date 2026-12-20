@@ -1,0 +1,17 @@
+<% var cat = lbl('cat', v.category); var open = !v.deadline || v.deadline >= new Date().toISOString().slice(0, 10); %>
+<article class="card vac">
+  <div class="vac-head">
+    <% if (v.company_logo) { %><img class="vac-logo" src="<%= v.company_logo %>" alt="" loading="lazy"><% } else { %><div class="avatar vac-logo" aria-hidden="true"><%= (v.company_name || '?').charAt(0) %></div><% } %>
+    <div><h3><a href="/lowongan-dan-magang/detail-posisi/<%= v.id %>"><%= v.title %></a></h3>
+      <div class="meta"><a href="/mitra-dudi/direktori-perusahaan/<%= v.company_slug %>"><%= v.company_name %></a> <span class="badge" title="<%= t('Perusahaan terverifikasi UCC', 'Verified by UCC') %>">✔ <%= t('Terverifikasi', 'Verified') %></span></div></div>
+  </div>
+  <div class="chips">
+    <span class="badge"><%= lbl('emp', v.employment_type) %></span>
+    <span class="badge gray"><%= lbl('mode', v.work_mode) %></span>
+    <% if (v.category !== 'lowongan') { %><span class="badge orange"><%= cat %></span><% } %>
+    <% if (v.city) { %><span class="badge gray">📍 <%= v.city %></span><% } %>
+  </div>
+  <% if (v.skills) { %><p class="small muted"><%= v.skills.split(',').slice(0, 5).map(function (s) { return s.trim(); }).join(' · ') %></p><% } %>
+  <div class="foot meta"><%= v.deadline ? t('Tenggat ', 'Deadline ') + fmtDate(v.deadline) : t('Dibuka sampai terisi', 'Open until filled') %>
+    <% if (v.show_salary && v.salary_min) { %> · <%= rupiah(v.salary_min) %><%= v.salary_max ? ' – ' + rupiah(v.salary_max) : '' %><% } %></div>
+</article>

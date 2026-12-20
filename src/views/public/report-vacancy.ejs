@@ -1,0 +1,21 @@
+<section class="section"><div class="container"><div class="two" style="grid-template-columns:1.6fr 1fr">
+  <div>
+    <%- include('../partials/errors') %>
+    <% if (vac) { %><div class="alert info"><%= t('Melaporkan lowongan', 'Reporting opening') %>: <strong><%= vac.title %></strong> — <%= vac.company_name %></div><% } %>
+    <form class="form" method="post" data-once>
+      <%- include('../partials/csrf') %>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="vacancy_id" value="<%= form.vacancy_id || '' %>">
+      <label class="fld"><span class="req"><%= t('Perusahaan / pihak yang dilaporkan', 'Company / party reported') %></span><input type="text" name="company_name" maxlength="160" value="<%= form.company_name || '' %>"></label>
+      <label class="fld"><span class="req"><%= t('Jenis pelanggaran', 'Violation type') %></span><select name="reason" required><option value=""><%= t('— pilih —', '— choose —') %></option><% ['fiktif','biaya','data_pribadi','diskriminasi','penipuan','lainnya'].forEach(function (x) { %><option value="<%= x %>" <%= form.reason === x ? 'selected' : '' %>><%= lbl('reason', x) %></option><% }) %></select></label>
+      <label class="fld"><span class="req"><%= t('Uraian kejadian', 'Details') %></span><textarea name="details" rows="6" required minlength="20" maxlength="3000"><%= form.details || '' %></textarea></label>
+      <label class="fld"><span><%= t('Tautan bukti (opsional)', 'Evidence link (optional)') %></span><input type="url" name="evidence_url" maxlength="500" value="<%= form.evidence_url || '' %>" placeholder="https://"></label>
+      <div class="row"><label class="fld"><span><%= t('Nama Anda (opsional)', 'Your name (optional)') %></span><input type="text" name="reporter_name" maxlength="120" value="<%= form.reporter_name || '' %>"></label>
+      <label class="fld"><span>Email (<%= t('opsional, untuk tindak lanjut', 'optional, for follow-up') %>)</span><input type="email" name="reporter_email" value="<%= form.reporter_email || '' %>"></label></div>
+      <div><button class="btn btn-orange" type="submit"><%= t('Kirim Pengaduan', 'Submit Report') %></button></div>
+    </form>
+  </div>
+  <div><%- include('../partials/ticket-box', { prefix: 'ADU' }) %>
+    <div class="panel"><h2 style="font-size:1.05rem"><%= t('Ciri lowongan mencurigakan', 'Signs of a suspicious opening') %></h2><ul class="small"><li><%= t('Meminta biaya pendaftaran, seragam, atau pelatihan.', 'Asks for application, uniform or training fees.') %></li><li><%= t('Meminta data pribadi berlebihan (KTP, rekening) sebelum wawancara.', 'Asks for excessive personal data before an interview.') %></li><li><%= t('Gaji tidak wajar dan tanpa alamat kantor jelas.', 'Unrealistic pay and no clear office address.') %></li></ul></div>
+  </div>
+</div></div></section>

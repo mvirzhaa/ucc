@@ -1,0 +1,13 @@
+<section class="section"><div class="container">
+  <% if (page && f(page, 'body')) { %><div class="prose mb-2"><%- f(page, 'body') %></div><% } %>
+  <div class="grid grid-3">
+    <% packages.forEach(function (p) { var inc = (f(p, 'inclusions') || '').split('\n').filter(Boolean); %>
+      <div class="card"><span class="badge"><%= lbl('kind', p.kind) %></span><h3><%= f(p, 'name') %></h3><p class="meta"><%= f(p, 'description') %></p>
+        <% if (inc.length) { %><ul class="small"><% inc.forEach(function (i) { %><li><%= i %></li><% }) %></ul><% } %>
+        <p class="foot"><strong><%= p.price_text || t('Hubungi kami', 'Contact us') %></strong></p></div>
+    <% }) %>
+  </div>
+  <% if (!packages.length) { %><p class="muted"><%= t('Paket belum tersedia.', 'No packages yet.') %></p><% } %>
+  <div class="cta mt-3"><div><h3><%= t('Ingin menjadwalkan campus hiring?', 'Want to schedule campus hiring?') %></h3><p><%= t('Mitra terverifikasi dapat mengajukan jadwal langsung dari dashboard.', 'Verified partners can request a schedule from their dashboard.') %></p></div>
+    <div class="actions"><a class="btn btn-green" href="/dashboard/mitra-dudi/penjadwalan-campus-hiring"><%= t('Ajukan Jadwal', 'Request a Slot') %></a><a class="btn btn-line" href="/mitra-dudi/registrasi-dan-verifikasi-mitra"><%= t('Daftar Mitra', 'Register') %></a></div></div>
+</div></section>

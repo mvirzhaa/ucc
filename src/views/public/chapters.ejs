@@ -1,0 +1,9 @@
+<section class="section"><div class="container">
+  <% if (page && f(page, 'body')) { %><div class="prose mb-2"><%- f(page, 'body') %></div><% } %>
+  <div class="grid grid-3"><% rows.forEach(function (c) { %>
+    <div class="card"><span class="badge"><%= c.region || '' %></span><h3><%= c.name %></h3><p class="meta"><%= f(c, 'description') %></p>
+      <p class="small"><% if (c.contact_name) { %><strong><%= c.contact_name %></strong><br><% } %><%= c.contact_info || '' %></p>
+      <div class="foot meta"><%= c.members_estimate ? '≈ ' + c.members_estimate + ' ' + t('anggota', 'members') : '' %> <% if (c.url) { %> · <a href="<%= c.url %>" target="_blank" rel="noopener nofollow"><%= t('Tautan', 'Link') %> ↗</a><% } %></div></div>
+  <% }) %></div>
+  <% if (!rows.length) { %><p class="muted"><%= t('Data bab wilayah belum diisi.', 'No chapters listed yet.') %></p><% } %>
+</div></section>

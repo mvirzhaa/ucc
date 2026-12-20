@@ -1,0 +1,22 @@
+<section class="section"><div class="container"><div class="two" style="grid-template-columns:1.6fr 1fr">
+  <div>
+    <% if (page && f(page, 'body')) { %><div class="prose mb-2"><%- f(page, 'body') %></div><% } %>
+    <%- include('../partials/errors') %>
+    <form class="form" method="post" data-once>
+      <%- include('../partials/csrf') %>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="fld"><span class="req"><%= t('Perusahaan', 'Company') %></span><input type="text" name="company_name" required maxlength="160" value="<%= form.company_name || '' %>"></label>
+      <div class="row"><label class="fld"><span class="req"><%= t('Narahubung', 'Contact') %></span><input type="text" name="contact_name" required maxlength="120" value="<%= form.contact_name || '' %>"></label>
+      <label class="fld"><span class="req">Email</span><input type="email" name="contact_email" required value="<%= form.contact_email || '' %>"></label></div>
+      <div class="row"><label class="fld"><span><%= t('Telepon', 'Phone') %></span><input type="tel" name="contact_phone" maxlength="30" value="<%= form.contact_phone || '' %>"></label>
+      <label class="fld"><span><%= t('Jumlah kandidat', 'Headcount') %></span><input type="number" name="headcount" min="1" max="1000" value="<%= form.headcount || '' %>"></label></div>
+      <label class="fld"><span><%= t('Prodi sasaran', 'Target programmes') %></span><input type="text" name="prodi_target" list="prodi-list" maxlength="200" value="<%= form.prodi_target || '' %>"><datalist id="prodi-list"><% prodi.forEach(function (p) { %><option value="<%= p.level %> <%= p.name %>"><% }) %></datalist></label>
+      <label class="fld"><span class="req"><%= t('Kompetensi yang dibutuhkan', 'Competencies needed') %></span><textarea name="competencies" rows="4" required minlength="10" maxlength="2000"><%= form.competencies || '' %></textarea></label>
+      <label class="fld"><span><%= t('Dibutuhkan paling lambat', 'Needed by') %></span><input type="date" name="needed_by" value="<%= form.needed_by || '' %>"></label>
+      <label class="fld"><span><%= t('Keterangan lain', 'Other details') %></span><textarea name="details" rows="3" maxlength="3000"><%= form.details || '' %></textarea></label>
+      <div><button class="btn btn-orange" type="submit"><%= t('Kirim Permintaan', 'Send Request') %></button></div>
+    </form>
+  </div>
+  <div><%- include('../partials/ticket-box', { prefix: 'KND' }) %>
+    <div class="panel"><p class="small"><%= t('Kandidat dikurasi berdasarkan profil dan persetujuan pemilik CV. Data kontak hanya dibagikan setelah kandidat setuju.', 'Candidates are curated by profile and CV-owner consent. Contact details are shared only after the candidate agrees.') %></p></div></div>
+</div></div></section>

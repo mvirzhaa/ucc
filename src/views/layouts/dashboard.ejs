@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> · UCC UIKA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/img/logo-uika.png">
+</head>
+<body class="dash">
+<header class="dash-top"><div class="container">
+  <a class="brand" href="/"><img src="/img/logo-uika.png" alt="UIKA"><span class="brand-sep"></span><span class="brand-unit">UCC</span></a>
+  <div class="dash-user">
+    <span><%= user.name %> <span class="role"><%= ({admin:'Admin',pimpinan:'Pimpinan',fakultas:'Fakultas/Prodi',mitra:'Mitra DUDI',mahasiswa:'Mahasiswa/Alumni'})[user.role] %></span></span>
+    <a href="/akun">Akun</a>
+    <a href="/" target="_blank" rel="noopener">Lihat situs ↗</a>
+    <form method="post" action="/keluar" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button class="btn btn-outline btn-xs" type="submit">Keluar</button></form>
+  </div>
+</div></header>
+<div class="dash-wrap">
+  <aside class="side" aria-label="Menu dashboard">
+    <button class="btn btn-line btn-sm side-toggle" type="button">☰ Menu</button>
+    <div class="menu">
+    <% var here = currentPath; function on(p, exact) { return exact ? here === p : here.indexOf(p) === 0; } %>
+    <% var D = '/dashboard'; %>
+    <% if (nav === 'admin') { var B = D + '/admin-dan-pimpinan'; %>
+      <h5>Dashboard</h5>
+      <a class="<%= on(B, true) ? 'on' : '' %>" href="<%= B %>">Ringkasan</a>
+      <a class="<%= on(B + '/kurasi-dan-verifikasi-dudi') ? 'on' : '' %>" href="<%= B %>/kurasi-dan-verifikasi-dudi">Kurasi & Verifikasi DUDI</a>
+      <a class="<%= on(B + '/dashboard-penyaluran-dan-iku') ? 'on' : '' %>" href="<%= B %>/dashboard-penyaluran-dan-iku">Penyaluran & IKU</a>
+      <a class="<%= on(B + '/ekspor-laporan-akreditasi') ? 'on' : '' %>" href="<%= B %>/ekspor-laporan-akreditasi">Ekspor Laporan Akreditasi</a>
+      <% if (user.role === 'admin') { %>
+      <a href="<%= D %>/fakultas-dan-prodi">Tampilan Fakultas/Prodi</a>
+      <% (typeof adminMenu !== 'undefined' ? adminMenu : []).forEach(function (g) { %>
+        <h5><%= g.group %></h5>
+        <% g.items.forEach(function (it) { %><a class="<%= on(B + '/konten/' + it.key + '/') || here === B + '/konten/' + it.key ? 'on' : '' %>" href="<%= B %>/konten/<%= it.key %>"><%= it.label %></a><% }) %>
+      <% }) %>
+      <h5>Sistem</h5>
+      <a class="<%= on(B + '/audit') ? 'on' : '' %>" href="<%= B %>/audit">Jejak Audit</a>
+      <% } %>
+    <% } else if (nav === 'mahasiswa') { var M = D + '/mahasiswa-alumni'; %>
+      <h5>Mahasiswa / Alumni</h5>
+      <a class="<%= on(M, true) ? 'on' : '' %>" href="<%= M %>">Ringkasan</a>
+      <a class="<%= on(M + '/profil-dan-cv-digital') ? 'on' : '' %>" href="<%= M %>/profil-dan-cv-digital">Profil & CV Digital</a>
+      <a class="<%= on(M + '/lamaran-dan-riwayat-magang') ? 'on' : '' %>" href="<%= M %>/lamaran-dan-riwayat-magang">Lamaran & Riwayat Magang</a>
+      <a class="<%= on(M + '/jadwal-konseling-dan-interview') ? 'on' : '' %>" href="<%= M %>/jadwal-konseling-dan-interview">Jadwal Konseling & Interview</a>
+      <a class="<%= on(M + '/rekomendasi-lowongan-berbasis-profil') ? 'on' : '' %>" href="<%= M %>/rekomendasi-lowongan-berbasis-profil">Rekomendasi Lowongan</a>
+      <h5>Layanan</h5>
+      <a href="/lowongan-dan-magang/katalog-lowongan">Cari Lowongan</a>
+      <% if (user.is_alumni) { %><a href="/alumni-dan-tracer-study/portal-tracer-study">Isi Tracer Study</a><% } %>
+      <a href="/pengembangan-karier/tes-minat-dan-kesiapan-kerja">Tes Minat & Kesiapan</a>
+    <% } else if (nav === 'mitra') { var T = D + '/mitra-dudi'; %>
+      <h5>Mitra DUDI</h5>
+      <a class="<%= on(T, true) ? 'on' : '' %>" href="<%= T %>">Ringkasan</a>
+      <a class="<%= on(T + '/pasang-lowongan-dan-magang') ? 'on' : '' %>" href="<%= T %>/pasang-lowongan-dan-magang">Pasang Lowongan & Magang</a>
+      <a class="<%= on(T + '/manajemen-pelamar-dan-ats-ringkas') ? 'on' : '' %>" href="<%= T %>/manajemen-pelamar-dan-ats-ringkas">Pelamar & ATS Ringkas</a>
+      <a class="<%= on(T + '/penjadwalan-campus-hiring') ? 'on' : '' %>" href="<%= T %>/penjadwalan-campus-hiring">Penjadwalan Campus Hiring</a>
+      <a class="<%= on(T + '/unduh-bukti-kerja-sama') ? 'on' : '' %>" href="<%= T %>/unduh-bukti-kerja-sama">Bukti Kerja Sama</a>
+      <h5>Layanan</h5>
+      <a href="/mitra-dudi/permintaan-kandidat-terkurasi">Minta Kandidat Terkurasi</a>
+      <a href="/bantuan-dan-faq/faq-mitra-dudi">FAQ Mitra</a>
+    <% } else if (nav === 'fakultas') { var Fk = D + '/fakultas-dan-prodi'; %>
+      <h5>Fakultas / Prodi</h5>
+      <a class="<%= on(Fk, true) ? 'on' : '' %>" href="<%= Fk %>">Ringkasan</a>
+      <a class="<%= on(Fk + '/monitoring-magang-lokal') ? 'on' : '' %>" href="<%= Fk %>/monitoring-magang-lokal">Monitoring Magang Lokal</a>
+      <a class="<%= on(Fk + '/status-responden-tracer-study') ? 'on' : '' %>" href="<%= Fk %>/status-responden-tracer-study">Status Responden Tracer Study</a>
+      <a class="<%= on(Fk + '/pemetaan-kebutuhan-kurikulum-dudi') ? 'on' : '' %>" href="<%= Fk %>/pemetaan-kebutuhan-kurikulum-dudi">Kebutuhan Kurikulum DUDI</a>
+      <% if (user.role === 'admin') { %><a href="<%= D %>/admin-dan-pimpinan">← Dashboard Admin</a><% } %>
+    <% } else { %>
+      <h5>Akun</h5><a class="on" href="/akun">Akun Saya</a>
+    <% } %>
+    </div>
+  </aside>
+  <main class="dash-main" id="main">
+    <% if (flash) { %><div class="alert <%= flash.type %>" role="status"><%= flash.msg %></div><% } %>
+    <%- body %>
+  </main>
+</div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

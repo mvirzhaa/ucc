@@ -1,0 +1,12 @@
+<h1><%= t('Bukti Kerja Sama', 'Cooperation Records') %></h1>
+<p class="sub"><%= t('Dokumen dan rekap untuk kebutuhan akreditasi/CSR perusahaan Anda.', 'Documents and summaries for your accreditation/CSR needs.') %></p>
+<% if (!company) { %><div class="alert warn">—</div><% } else { %>
+<div class="kpis"><div class="kpi"><b><%= stats.hired %></b><span><%= t('Lulusan UIKA direkrut (terverifikasi)', 'UIKA graduates hired (verified)') %></span></div><div class="kpi"><b><%= stats.interns %></b><span><%= t('Pemagang', 'Interns') %></span></div><div class="kpi"><b><%= stats.events %></b><span><%= t('Kegiatan bersama UCC', 'Joint UCC events') %></span></div></div>
+<p><a class="btn btn-green btn-sm" href="/dashboard/mitra-dudi/unduh-bukti-kerja-sama/rekap.csv">⬇ <%= t('Unduh rekap pelamar (CSV)', 'Download applicant summary (CSV)') %></a></p>
+<div class="panel"><h2><%= t('Dokumen', 'Documents') %></h2>
+  <% if (!docs.length) { %><p class="muted"><%= t('Belum ada dokumen. UCC akan mengunggah berita acara/MoU yang relevan.', 'No documents yet. UCC will upload relevant minutes/MoUs.') %></p><% } else { %>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Dokumen', 'Document') %></th><th><%= t('Jenis', 'Type') %></th><th><%= t('Nomor', 'No.') %></th><th><%= t('Tanggal', 'Date') %></th><th></th></tr></thead><tbody>
+    <% docs.forEach(function (d) { %><tr><td><%= d.title %></td><td><span class="badge"><%= d.kind.replace(/_/g, ' ') %></span></td><td class="small"><%= d.doc_number || '—' %></td><td><%= d.doc_date ? fmtDate(d.doc_date) : '—' %></td><td><% if (d.file) { %><a class="btn btn-line btn-xs" href="<%= d.file %>" target="_blank" rel="noopener"><%= t('Unduh', 'Download') %></a><% } %></td></tr><% }) %></tbody></table></div><% } %></div>
+<div class="panel"><h2><%= t('Rekam Jejak Rekrutmen', 'Hiring History') %></h2>
+  <% if (!history.length) { %><p class="muted">—</p><% } else { %><div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Tahun', 'Year') %></th><th><%= t('Direkrut', 'Hired') %></th><th><%= t('Pemagang', 'Interns') %></th><th><%= t('Catatan', 'Note') %></th></tr></thead><tbody><% history.forEach(function (h2) { %><tr><td><%= h2.year %></td><td><%= h2.hired %></td><td><%= h2.interns %></td><td class="small"><%= h2.note || '' %></td></tr><% }) %></tbody></table></div><% } %></div>
+<% } %>

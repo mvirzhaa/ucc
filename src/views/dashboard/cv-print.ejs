@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title><%= title %></title><link rel="stylesheet" href="/css/style.css"></head>
+<body><div class="print-page">
+  <p class="no-print"><button class="btn btn-orange btn-sm" id="print-btn" type="button">Cetak / simpan PDF</button> <a href="/dashboard/mahasiswa-alumni/profil-dan-cv-digital">← Kembali</a></p>
+  <h1 style="margin-bottom:0"><%= user.name %></h1>
+  <p style="margin-top:2px"><strong><%= cv.headline || '' %></strong></p>
+  <p class="small"><%= [user.email, user.phone, cv.portfolio_url].filter(Boolean).join(' · ') %></p>
+  <hr>
+  <% [['Ringkasan', cv.summary], ['Pendidikan', (prodi ? prodi.level + ' ' + prodi.name + ' — Universitas Ibn Khaldun Bogor' + (user.grad_year ? ' (' + user.grad_year + ')' : '') + '\n' : '') + (cv.education || '')], ['Pengalaman', cv.experience], ['Organisasi', cv.organizations], ['Sertifikasi & Pelatihan', cv.certifications], ['Keahlian', cv.skills]].forEach(function (s) { if (!s[1] || !String(s[1]).trim()) return; %>
+    <h3 style="margin:14px 0 4px;border-bottom:1px solid #ccc"><%= s[0] %></h3><div class="pre"><%= s[1] %></div>
+  <% }) %>
+</div><script src="/js/cv-print.js" defer></script></body></html>

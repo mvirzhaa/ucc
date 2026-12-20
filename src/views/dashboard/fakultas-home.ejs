@@ -1,0 +1,10 @@
+<h1><%= t('Dashboard Fakultas / Prodi', 'Faculty / Programme Dashboard') %></h1>
+<% if (unscoped) { %><div class="alert warn"><%= t('Akun Anda belum dikaitkan dengan fakultas. Hubungi admin UCC.', 'Your account is not linked to a faculty. Contact the UCC admin.') %></div>
+<% } else { %>
+<p class="sub"><% if (facultyInfo) { %><%= f(facultyInfo, 'name') %><% } else { %><%= t('Semua fakultas', 'All faculties') %><% } %><% if (!fixed) { %> ·
+  <form method="get" style="display:inline"><select name="fakultas" data-autosubmit><option value="0"><%= t('Semua', 'All') %></option><% faculties.forEach(function (x) { %><option value="<%= x.id %>" <%= fid === x.id ? 'selected' : '' %>><%= x.name_id %></option><% }) %></select></form><% } %></p>
+<div class="kpis"><div class="kpi"><b><%= kpi.students %></b><span><%= t('Mahasiswa terdaftar', 'Registered students') %></span></div><div class="kpi"><b><%= kpi.alumni %></b><span><%= t('Alumni terdaftar', 'Registered alumni') %></span></div><div class="kpi"><b><%= kpi.interns %></b><span><%= t('Magang aktif', 'Active interns') %></span></div><div class="kpi"><b><%= kpi.placed %></b><span><%= t('Penyaluran terverifikasi', 'Verified placements') %></span></div></div>
+<div class="panel"><h2><%= t('Per Program Studi', 'By Programme') %> (<%= t('tracer', 'tracer') %> <%= year %>)</h2>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Fakultas', 'Faculty') %></th><th><%= t('Program studi', 'Programme') %></th><th><%= t('Akun', 'Accounts') %></th><th><%= t('Responden', 'Responses') %></th><th><%= t('Lulusan 4 th', 'Grads 4 yr') %></th><th><%= t('Respons', 'Response') %></th></tr></thead><tbody>
+    <% prodiRows.forEach(function (p) { %><tr><td><%= p.code %></td><td><%= p.level %> <%= p.name %></td><td><%= p.users %></td><td><%= p.responses %></td><td><%= p.graduates || '—' %></td><td><%= p.graduates ? Math.min(100, Math.round(p.responses / p.graduates * 100)) + '%' : '—' %></td></tr><% }) %></tbody></table></div></div>
+<% } %>

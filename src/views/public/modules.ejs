@@ -1,0 +1,10 @@
+<section class="section"><div class="container">
+  <% var cats = {}; mods.forEach(function (m) { (cats[m.category] = cats[m.category] || []).push(m); }); %>
+  <% Object.keys(cats).forEach(function (c) { %>
+    <h2 class="sec-title mt-2 mb-2"><%= lbl('skillcat', c) %></h2>
+    <div class="grid grid-3"><% cats[c].forEach(function (m) { %>
+      <a class="card" href="/pengembangan-karier/modul-keterampilan-industri/<%= m.slug %>"><h3><%= f(m, 'title') %> <% if (m.done) { %><span class="badge">✔ <%= t('Selesai', 'Done') %></span><% } %></h3><p class="meta"><%= f(m, 'summary') %></p><span class="foot meta"><%= m.duration_min ? m.duration_min + ' ' + t('menit', 'min') : '' %></span></a>
+    <% }) %></div>
+  <% }) %>
+  <% if (!mods.length) { %><p class="muted"><%= t('Modul belum tersedia.', 'No modules yet.') %></p><% } %>
+</div></section>

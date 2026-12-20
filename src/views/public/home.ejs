@@ -1,0 +1,68 @@
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow"><%= t('Universitas Ibn Khaldun Bogor', 'Ibn Khaldun University Bogor') %></div>
+    <h1><%= setting('hero_title', 'Unit Career Center UIKA') %></h1>
+    <p class="sub"><%= setting('hero_subtitle') %></p>
+    <div class="actions">
+      <a class="btn btn-orange" href="/lowongan-dan-magang/katalog-lowongan"><%= t('Cari Lowongan', 'Find Jobs') %></a>
+      <a class="btn btn-outline" href="/mitra-dudi/registrasi-dan-verifikasi-mitra"><%= t('Daftar sebagai Mitra', 'Become a Partner') %></a>
+    </div>
+    <div class="hero-dots" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<div class="container stats-wrap">
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><b><%= stats.vacancies %></b><span><%= t('Lowongan & magang aktif', 'Active jobs & internships') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.partners %></b><span><%= t('Mitra terverifikasi', 'Verified partners') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.placed %></b><span><%= t('Lulusan tersalurkan', 'Graduates placed') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.students %></b><span><%= t('Pencari kerja terdaftar', 'Registered seekers') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.tracer %></b><span><%= t('Responden tracer study', 'Tracer study respondents') %></span></div>
+    <div class="stat" role="listitem"><b><%= stats.events %></b><span><%= t('Event mendatang', 'Upcoming events') %></span></div>
+  </div>
+</div>
+
+<section class="section soft">
+  <div class="container">
+    <div class="sec-head"><h2 class="sec-title"><%= t('Pencarian Cepat Lowongan & Magang', 'Quick Job & Internship Search') %></h2></div>
+    <form class="filters" action="/lowongan-dan-magang/katalog-lowongan" method="get" role="search" style="align-items:flex-end">
+      <label class="fld" style="flex:2;min-width:220px"><span><%= t('Kata kunci', 'Keyword') %></span><input type="search" name="q" maxlength="80" placeholder="<%= t('mis. admin, programmer, akuntansi', 'e.g. admin, developer, accounting') %>"></label>
+      <label class="fld"><span><%= t('Tipe', 'Type') %></span><select name="tipe"><option value=""><%= t('Semua', 'All') %></option><% ['fulltime','parttime','contract','internship'].forEach(function (x) { %><option value="<%= x %>"><%= lbl('emp', x) %></option><% }) %><option value="remote">Remote</option></select></label>
+      <label class="fld"><span><%= t('Kota', 'City') %></span><select name="kota"><option value=""><%= t('Semua', 'All') %></option><% cities.forEach(function (c) { %><option><%= c.city %></option><% }) %></select></label>
+      <button class="btn btn-green" type="submit"><%= t('Cari', 'Search') %></button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="sec-head"><h2 class="sec-title"><%= t('Lowongan Terbaru', 'Latest Openings') %></h2><a class="sec-link" href="/lowongan-dan-magang/katalog-lowongan"><%= t('Semua lowongan', 'All openings') %> →</a></div>
+    <% if (!vacancies.length) { %><p class="muted"><%= t('Belum ada lowongan aktif.', 'No active openings yet.') %></p><% } %>
+    <div class="grid grid-3">
+      <% vacancies.forEach(function (v) { %><%- include('../partials/vac-card', { v: v }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="sec-head"><h2 class="sec-title"><%= t('Event Terdekat', 'Upcoming Events') %></h2><a class="sec-link" href="/agenda-dan-event"><%= t('Agenda lengkap', 'Full agenda') %> →</a></div>
+    <% if (!events.length) { %><p class="muted"><%= t('Belum ada event terjadwal.', 'No events scheduled yet.') %></p><% } %>
+    <% events.forEach(function (e) { %>
+      <div class="event"><div class="date"><b><%= fmtDate(e.start_at, { day: 'numeric', timeZone: 'Asia/Jakarta' }) %></b><span><%= fmtDate(e.start_at, { month: 'short', timeZone: 'Asia/Jakarta' }) %></span></div>
+        <div><h3><a href="/agenda-dan-event/event/<%= e.slug %>"><%= f(e, 'title') %></a></h3><div class="meta"><span class="badge"><%= lbl('evt', e.type) %></span> <%= fmtDateTime(e.start_at) %> <%= e.location ? '· ' + e.location : '' %></div></div>
+        <div class="cta-col"><a class="btn btn-orange btn-sm" href="/agenda-dan-event/event/<%= e.slug %>"><%= t('Daftar', 'Register') %></a></div></div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="grid grid-2">
+      <div class="cta" style="margin:0"><div><h3><%= t('Perusahaan / Instansi (DUDI)', 'Companies / Industry Partners') %></h3><p><%= t('Pasang lowongan, kelola pelamar, dan jadwalkan campus hiring. Mitra diverifikasi UCC untuk menjaga kualitas dan keamanan pencari kerja.', 'Post jobs, manage applicants and schedule campus hiring. Partners are verified by UCC to keep job seekers safe.') %></p></div>
+        <div class="actions"><a class="btn btn-green" href="/mitra-dudi/registrasi-dan-verifikasi-mitra"><%= t('Daftar Mitra', 'Register') %></a><a class="btn btn-line" href="/mitra-dudi/paket-rekrutmen-dan-branding"><%= t('Paket Rekrutmen', 'Packages') %></a></div></div>
+      <div class="cta" style="margin:0"><div><h3><%= t('Alumni UIKA', 'UIKA Alumni') %></h3><p><%= t('Isi tracer study, bergabung di direktori alumni, dan jadilah mentor bagi adik tingkat.', 'Complete the tracer study, join the alumni directory and mentor younger students.') %></p></div>
+        <div class="actions"><a class="btn btn-green" href="/alumni-dan-tracer-study/portal-tracer-study"><%= t('Tracer Study', 'Tracer Study') %></a><a class="btn btn-line" href="/alumni-dan-tracer-study/direktori-alumni-dan-mentor"><%= t('Direktori Alumni', 'Alumni Directory') %></a></div></div>
+    </div>
+  </div>
+</section>

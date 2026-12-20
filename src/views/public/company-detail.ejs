@@ -1,0 +1,18 @@
+<section class="section"><div class="container"><div class="two" style="grid-template-columns:2fr 1fr">
+  <div>
+    <div class="chips"><span class="badge">✔ <%= t('Terverifikasi UCC', 'UCC verified') %></span><% if (c.size) { %><span class="badge gray"><%= lbl('size', c.size) %></span><% } %><% if (c.trusted) { %><span class="badge orange"><%= t('Mitra tepercaya', 'Trusted partner') %></span><% } %></div>
+    <% if (f(c, 'description')) { %><p class="pre mt-2"><%= f(c, 'description') %></p><% } %>
+    <h2 class="sec-title mt-3 mb-2"><%= t('Lowongan Aktif', 'Open Positions') %></h2>
+    <% if (!vacancies.length) { %><p class="muted"><%= t('Tidak ada lowongan aktif saat ini.', 'No open positions right now.') %></p><% } %>
+    <div class="grid grid-2"><% vacancies.forEach(function (v) { %><%- include('../partials/vac-card', { v: v }) %><% }) %></div>
+    <% if (testimonials.length) { %><h2 class="sec-title mt-3 mb-2"><%= t('Testimoni', 'Testimonials') %></h2><% testimonials.forEach(function (x) { %><blockquote class="quote"><%= f(x, 'quote') %><cite>— <%= x.person_name %><%= x.role_label ? ', ' + x.role_label : '' %></cite></blockquote><% }) %><% } %>
+  </div>
+  <aside>
+    <div class="panel"><h2 style="font-size:1.05rem"><%= t('Informasi', 'Information') %></h2>
+      <dl class="small"><dt><%= t('Sektor', 'Sector') %></dt><dd><%= c.sector || '—' %></dd><dt><%= t('Kota', 'City') %></dt><dd><%= c.city || '—' %></dd>
+      <% if (c.website) { %><dt><%= t('Situs web', 'Website') %></dt><dd><a href="<%= c.website %>" target="_blank" rel="noopener nofollow"><%= c.website.replace(/^https?:\/\//, '') %></a></dd><% } %>
+      <dt><%= t('Terverifikasi sejak', 'Verified since') %></dt><dd><%= c.verified_at ? fmtDate(c.verified_at) : '—' %></dd></dl></div>
+    <% if (history.length) { %><div class="panel"><h2 style="font-size:1.05rem"><%= t('Riwayat Rekrutmen UIKA', 'UIKA Hiring History') %></h2>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th><%= t('Tahun', 'Year') %></th><th><%= t('Direkrut', 'Hired') %></th><th><%= t('Pemagang', 'Interns') %></th></tr></thead><tbody><% history.forEach(function (h) { %><tr><td><%= h.year %></td><td><%= h.hired %></td><td><%= h.interns %></td></tr><% }) %></tbody></table></div></div><% } %>
+  </aside>
+</div></div></section>

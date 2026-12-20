@@ -1,0 +1,40 @@
+<h1><%= t('Profil & CV Digital', 'Profile & Digital CV') %></h1>
+<p class="sub"><%= t('CV ini dikirim ke perusahaan saat Anda melamar. Kelengkapan', 'This CV is shared with companies when you apply. Completeness') %>: <strong><%= completeness %>%</strong> · <a href="/dashboard/mahasiswa-alumni/profil-dan-cv-digital/cetak" target="_blank"><%= t('Pratinjau / cetak CV', 'Preview / print CV') %></a></p>
+<%- include('../partials/errors') %>
+<form class="form" method="post" data-once>
+  <%- include('../partials/csrf') %>
+  <div class="panel"><h2><%= t('Data Diri', 'Personal Data') %></h2>
+    <div class="row"><label class="fld"><span class="req"><%= t('Nama lengkap', 'Full name') %></span><input type="text" name="name" required maxlength="120" value="<%= user.name %>"></label>
+    <label class="fld"><span><%= t('Telepon / WhatsApp', 'Phone / WhatsApp') %></span><input type="tel" name="phone" maxlength="30" value="<%= user.phone || '' %>"></label></div>
+    <div class="row"><label class="fld"><span>NIM</span><input type="text" name="nim" maxlength="30" value="<%= user.nim || '' %>"></label>
+    <label class="fld"><span><%= t('Program studi', 'Programme') %></span><select name="prodi_id"><option value=""><%= t('— pilih —', '— choose —') %></option><% prodi.forEach(function (p) { %><option value="<%= p.id %>" <%= Number(user.prodi_id) === p.id ? 'selected' : '' %>><%= p.level %> <%= p.name %> (<%= p.code %>)</option><% }) %></select></label></div>
+    <div class="row"><label class="fld"><span><%= t('Status', 'Status') %></span><select name="is_alumni"><option value="0" <%= !user.is_alumni ? 'selected' : '' %>><%= t('Mahasiswa aktif', 'Current student') %></option><option value="1" <%= user.is_alumni ? 'selected' : '' %>>Alumni</option></select></label>
+    <label class="fld"><span><%= t('Tahun lulus / perkiraan lulus', 'Graduation year') %></span><input type="number" name="grad_year" min="1980" max="2100" value="<%= user.grad_year || '' %>"></label></div>
+  </div>
+  <div class="panel"><h2>CV</h2>
+    <label class="fld"><span><%= t('Headline', 'Headline') %></span><input type="text" name="headline" maxlength="160" value="<%= cv.headline || '' %>" placeholder="<%= t('mis. Fresh graduate Akuntansi yang teliti dan cepat belajar', 'e.g. Detail-oriented accounting graduate') %>"></label>
+    <label class="fld"><span><%= t('Ringkasan profil', 'Summary') %></span><textarea name="summary" rows="4" maxlength="1500"><%= cv.summary || '' %></textarea></label>
+    <label class="fld"><span><%= t('Keahlian (pisahkan koma)', 'Skills (comma separated)') %></span><input type="text" name="skills" maxlength="500" value="<%= cv.skills || '' %>" placeholder="Excel, Komunikasi, Python"></label>
+    <label class="fld"><span><%= t('Pendidikan', 'Education') %></span><textarea name="education" rows="3" maxlength="1500"><%= cv.education || '' %></textarea></label>
+    <label class="fld"><span><%= t('Pengalaman kerja / magang', 'Experience') %></span><textarea name="experience" rows="4" maxlength="3000"><%= cv.experience || '' %></textarea></label>
+    <label class="fld"><span><%= t('Organisasi & kepanitiaan', 'Organisations & committees') %></span><textarea name="organizations" rows="3" maxlength="1500"><%= cv.organizations || '' %></textarea></label>
+    <label class="fld"><span><%= t('Sertifikasi & pelatihan', 'Certifications & training') %></span><textarea name="certifications" rows="3" maxlength="1500"><%= cv.certifications || '' %></textarea></label>
+    <label class="fld"><span><%= t('Tautan portofolio', 'Portfolio link') %></span><input type="url" name="portfolio_url" maxlength="300" value="<%= cv.portfolio_url || '' %>" placeholder="https://"></label>
+  </div>
+  <div class="panel"><h2><%= t('Preferensi Pekerjaan', 'Job Preferences') %></h2>
+    <label class="fld"><span><%= t('Kota diutamakan', 'Preferred city') %></span><input type="text" name="preferred_city" maxlength="80" value="<%= cv.preferred_city || '' %>"></label>
+    <div class="chips"><% var pt = (cv.preferred_types || '').split(','); ['fulltime','parttime','contract','internship'].forEach(function (x) { %><label class="check"><input type="checkbox" name="preferred_types" value="<%= x %>" <%= pt.indexOf(x) > -1 ? 'checked' : '' %>> <span><%= lbl('emp', x) %></span></label><% }) %></div>
+  </div>
+  <% if (user.is_alumni) { %>
+  <div class="panel"><h2><%= t('Profil Alumni & Mentoring', 'Alumni Profile & Mentoring') %></h2>
+    <div class="row"><label class="fld"><span><%= t('Perusahaan saat ini', 'Current employer') %></span><input type="text" name="al_employer" maxlength="160" value="<%= alumni.employer || '' %>"></label><label class="fld"><span><%= t('Jabatan', 'Job title') %></span><input type="text" name="al_job_title" maxlength="120" value="<%= alumni.job_title || '' %>"></label></div>
+    <div class="row"><label class="fld"><span><%= t('Industri', 'Industry') %></span><input type="text" name="al_industry" maxlength="80" value="<%= alumni.industry || '' %>"></label><label class="fld"><span><%= t('Kota', 'City') %></span><input type="text" name="al_city" maxlength="80" value="<%= alumni.city || '' %>"></label></div>
+    <label class="fld"><span>LinkedIn</span><input type="url" name="al_linkedin" maxlength="300" value="<%= alumni.linkedin || '' %>" placeholder="https://"></label>
+    <label class="check"><input type="checkbox" name="consent_directory" value="1" <%= alumni.consent_directory ? 'checked' : '' %>> <span><%= t('Saya bersedia tampil di direktori alumni publik (opt-in; dapat dicabut kapan saja).', 'I agree to appear in the public alumni directory (opt-in; revocable any time).') %></span></label>
+    <label class="check"><input type="checkbox" name="anonymize" value="0" <%= alumni.anonymize === false ? 'checked' : '' %>> <span><%= t('Tampilkan nama lengkap saya (bila tidak dicentang, nama disamarkan).', 'Show my full name (otherwise it is masked).') %></span></label>
+    <label class="check"><input type="checkbox" name="mentor_available" value="1" <%= alumni.mentor_available ? 'checked' : '' %>> <span><%= t('Saya bersedia menjadi mentor.', 'I am available as a mentor.') %></span></label>
+    <label class="fld"><span><%= t('Topik mentoring', 'Mentoring topics') %></span><input type="text" name="mentor_topics" maxlength="300" value="<%= alumni.mentor_topics || '' %>"></label>
+  </div>
+  <% } %>
+  <div><button class="btn btn-orange" type="submit"><%= t('Simpan', 'Save') %></button></div>
+</form>
