@@ -36,10 +36,10 @@ async function get(c, path, want = 200) {
   check('GET ' + path + ' → ' + want, ok, `status ${r.status}${r.status === 200 && bad(r.text) ? ' | ' + (strip(r.text).match(/.{0,70}(undefined|\[object Object\]|NaN|Cannot read|ReferenceError|is not defined).{0,70}/) || [''])[0].replace(/\s+/g, ' ') : ''}`);
   return r;
 }
-async function login(email, pw = DEMO_PW) {
+async function login(email, pw = DEMO_PW, path = '/masuk') {
   const c = client();
-  const g = await c.req('GET', '/masuk');
-  const r = await c.req('POST', '/masuk', { _csrf: c.csrf(g.text), email, password: pw, next: '' });
+  const g = await c.req('GET', path);
+  const r = await c.req('POST', path, { _csrf: c.csrf(g.text), email, password: pw, next: '' });
   check('login ' + email, r.status === 302, 'status ' + r.status + ' ' + (r.loc || ''));
   return c;
 }
@@ -188,7 +188,7 @@ async function runPart2(anon) {
     check('catatan kurikulum tampil', !!note && /Uji Smoke Skill/.test(cp.text));
     if (note) { await fak.req('POST', `${CP}/${note.id}/hapus`, { _csrf: fak.csrf(cp.text) }); check('hapus catatan kurikulum', !(await one('SELECT 1 FROM curriculum_notes WHERE id = $1', [note.id]))); }
 
-    const pim = await login('pimpinan@contoh.test');
+    const pim = await login('pimpinan@contoh.test', DEMO_PW, '/admin/masuk');
     for (const p of ['', '/kurasi-dan-verifikasi-dudi', '/dashboard-penyaluran-dan-iku', '/dashboard-penyaluran-dan-iku?tahun=2025&fakultas=6', '/ekspor-laporan-akreditasi', '/ekspor-laporan-akreditasi/ringkasan/cetak']) await get(pim, '/dashboard/admin-dan-pimpinan' + p);
     for (const p of ['/audit', '/konten/faqs']) await get(pim, '/dashboard/admin-dan-pimpinan' + p, 403);
     const kg = await get(pim, '/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi');
@@ -202,7 +202,15 @@ async function runPart2(anon) {
 
   console.log('· admin CMS');
   {
-    const c = await login('admin@uika-bogor.ac.id');
+    const admRedir = await anon.req('GET', '/admin');
+    check('/admin saat belum login mengarah ke /admin/masuk', admRedir.status === 302 && /\/admin\/masuk/.test(admRedir.loc || ''), admRedir.status + ' ' + admRedir.loc);
+    const pubAdm = client(); const pgPub = await pubAdm.req('GET', '/masuk');
+    const pubAdmPost = await pubAdm.req('POST', '/masuk', { _csrf: pubAdm.csrf(pgPub.text), email: 'admin@uika-bogor.ac.id', password: DEMO_PW });
+    check('admin ditolak di /masuk publik', pubAdmPost.status === 401, 'status ' + pubAdmPost.status);
+    const admPub = client(); const pgAdm = await admPub.req('GET', '/admin/masuk');
+    const admPubPost = await admPub.req('POST', '/admin/masuk', { _csrf: admPub.csrf(pgAdm.text), email: 'mahasiswa1@contoh.test', password: DEMO_PW });
+    check('mahasiswa ditolak di /admin/masuk', admPubPost.status === 401, 'status ' + admPubPost.status);
+    const c = await login('admin@uika-bogor.ac.id', DEMO_PW, '/admin/masuk');
     const B = '/dashboard/admin-dan-pimpinan';
     for (const p of ['', '/kurasi-dan-verifikasi-dudi', '/dashboard-penyaluran-dan-iku', '/ekspor-laporan-akreditasi', '/ekspor-laporan-akreditasi/ringkasan/cetak', '/audit', '/akun-tidak-ada']) await get(c, B + p, p === '/akun-tidak-ada' ? 404 : 200);
     await get(c, '/dashboard/fakultas-dan-prodi'); await get(c, '/dashboard/fakultas-dan-prodi?fakultas=6');
@@ -365,7 +373,7 @@ async function runPart2(anon) {
     const vv = await one(`SELECT status FROM vacancies WHERE title = 'Uji Smoke Posisi A'`);
     check('lowongan perusahaan belum terverifikasi → draf', vv && vv.status === 'draft', JSON.stringify(vv));
     // admin memverifikasi lalu lowongan baru tayang menunggu kurasi
-    const adm = await login('admin@uika-bogor.ac.id');
+    const adm = await login('admin@uika-bogor.ac.id', DEMO_PW, '/admin/masuk');
     const KB = '/dashboard/admin-dan-pimpinan/kurasi-dan-verifikasi-dudi';
     const kg = await get(adm, KB);
     check('antrean kurasi memuat perusahaan baru', /PT Uji Smoke Mitra/.test(kg.text));

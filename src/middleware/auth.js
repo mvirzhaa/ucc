@@ -32,12 +32,14 @@ function requireLogin(req, res, next) {
   return res.redirect('/masuk');
 }
 
+const ADMIN_ROLES = new Set(['admin', 'pimpinan']);
+
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) {
       if (req.method === 'GET') req.session.returnTo = req.originalUrl;
       req.flash('warn', 'Silakan masuk terlebih dahulu.');
-      return res.redirect('/masuk');
+      return res.redirect(roles.every((r) => ADMIN_ROLES.has(r)) ? '/admin/masuk' : '/masuk');
     }
     if (!roles.includes(req.user.role)) {
       return res.status(403).render('error', { layout: 'layouts/public', code: 403, message: 'Anda tidak memiliki akses ke halaman ini.' });
